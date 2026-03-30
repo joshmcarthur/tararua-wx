@@ -100,6 +100,36 @@ const pts = toPoints(vals);
 const linePath = smoothLinePath(pts);
 const fillPath = pts.length >= 1 ? areaPath(linePath, pts) : '';
 const gradId = `spark-fill-${uid}`;
+
+const labelMargin = variant === 'expanded' ? 28 : 22;
+const labelFontSize = variant === 'expanded' ? 9 : 7;
+
+type TipData = {
+	pt: Pt;
+	formatted: string;
+	hitX: number;
+	hitW: number;
+	lx: number;
+	ly: number;
+};
+
+const tips: TipData[] = pts.map((pt, i) => {
+	const val = vals[i];
+	const formatted = Number.isFinite(val)
+		? `${val.toFixed(1)}${unit ? ` ${unit}` : ''}`
+		: '';
+	const hitX = i === 0 ? 0 : (pts[i - 1].x + pt.x) / 2;
+	const hitW =
+		(i === pts.length - 1 ? width : (pt.x + pts[i + 1].x) / 2) - hitX;
+	const lx = Math.max(labelMargin, Math.min(pt.x, width - labelMargin));
+	const ly =
+		variant === 'compact'
+			? -6
+			: pt.y > height / 2
+				? pt.y - 8
+				: pt.y + 12;
+	return { pt, formatted, hitX, hitW, lx, ly };
+});
 ---
 
 {
@@ -115,6 +145,7 @@ const gradId = `spark-fill-${uid}`;
 			preserveAspectRatio="none"
 			role="img"
 			aria-label={`${label} trend over the last 24 hours`}
+			style="overflow: visible;"
 		>
 			<title>{`${label} trend (${unit})`}</title>
 			<defs>
@@ -195,6 +226,48 @@ const gradId = `spark-fill-${uid}`;
 					fill={strokeVar}
 				/>
 			)}
+			{tips.map(({ pt, formatted, hitX, hitW, lx, ly }) =>
+				formatted ? (
+					<g class="spark-tip">
+						<rect
+							x={hitX}
+							y={0}
+							width={hitW}
+							height={height}
+							fill="transparent"
+							class="spark-tip__hit"
+						/>
+						{variant === 'expanded' && (
+							<line
+								x1={pt.x}
+								y1={0}
+								x2={pt.x}
+								y2={height}
+								class="spark-tip__crosshair"
+								stroke={strokeVar}
+							/>
+						)}
+						<circle
+							cx={pt.x}
+							cy={pt.y}
+							r={variant === 'expanded' ? 3 : 2}
+							class="spark-tip__dot"
+							fill={strokeVar}
+						/>
+						<text
+							x={lx}
+							y={ly}
+							text-anchor="middle"
+							dominant-baseline="auto"
+							font-family="var(--font-mono), monospace"
+							font-size={labelFontSize}
+							class="spark-tip__label"
+						>
+							{formatted}
+						</text>
+					</g>
+				) : null
+			)}
 		</svg>
 	) : points.length === 1 && linePath ? (
 		<svg
@@ -235,3 +308,32 @@ const gradId = `spark-fill-${uid}`;
 		<p class="sparkline__empty">No history yet</p>
 	)
 }
+
+<style>
+	.spark-tip__crosshair,
+	.spark-tip__dot,
+	.spark-tip__label {
+		opacity: 0;
+		transition: opacity 0.1s ease;
+		pointer-events: none;
+	}
+
+	.spark-tip:hover .spark-tip__crosshair {
+		opacity: 0.4;
+		stroke-width: 0.5;
+		stroke-dasharray: 2 3;
+	}
+
+	.spark-tip:hover .spark-tip__dot {
+		opacity: 1;
+	}
+
+	.spark-tip:hover .spark-tip__label {
+		opacity: 1;
+		fill: var(--text-primary, currentColor);
+		paint-order: stroke fill;
+		stroke: var(--bg, white);
+		stroke-width: 3px;
+		stroke-linejoin: round;
+	}
+</style>

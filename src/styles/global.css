@@ -695,6 +695,15 @@ body.site-body {
 	color: var(--muted-strong);
 }
 
+.site__footer p + p {
+	margin-top: 0.75rem;
+}
+
+.site__footer__disclaimer {
+	font-size: 0.875rem;
+	line-height: 1.45;
+}
+
 @media (prefers-color-scheme: dark) {
 	.site__footer {
 		color: rgba(255, 255, 255, 0.35);
