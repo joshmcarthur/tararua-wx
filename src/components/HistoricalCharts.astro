@@ -1,6 +1,7 @@
 ---
 import type { DailyStats } from '../lib/ha-types';
 import type { HistoricalSummary } from '../lib/hass';
+import type { TipPoint } from '../lib/history-charts';
 import {
 	buildLineArea,
 	buildTempBand,
@@ -37,10 +38,10 @@ function makePanel(w: (typeof windows)[number]) {
 	return {
 		...w,
 		slice,
-		temp: buildTempBand(slice),
-		humidity: buildLineArea(slice, (d) => d.humidityMean),
-		pressure: buildLineArea(slice, (d) => d.pressureMean),
-		wind: buildWindBars(slice),
+		temp: buildTempBand(slice, units.temp),
+		humidity: buildLineArea(slice, (d) => d.humidityMean, units.humidity),
+		pressure: buildLineArea(slice, (d) => d.pressureMean, units.pressure),
+		wind: buildWindBars(slice, units.wind),
 		ticks: xAxisTicks(slice.map((d) => d.date)),
 	};
 }
@@ -71,6 +72,15 @@ function formatRecordDate(iso: string | null): string {
 }
 
 const hasHistory = dailyStats.length > 0;
+
+const TIP_MARGIN = 35;
+
+function tipLabelPos(tip: TipPoint) {
+	const lx = Math.max(TIP_MARGIN, Math.min(tip.x, HIST_CHART_W - TIP_MARGIN));
+	// Place label above the focus point; two lines total ≈ 17 px
+	const ly = tip.y - 12;
+	return { lx, ly };
+}
 ---
 
 {
@@ -186,6 +196,7 @@ const hasHistory = dailyStats.length > 0;
 											preserveAspectRatio="none"
 											role="img"
 											aria-label={`Temperature min–max band for ${p.label}`}
+											style="overflow: visible; color: var(--chart-stroke-temp);"
 										>
 											<title>
 												Temperature daily range ({units.temp})
@@ -258,6 +269,46 @@ const hasHistory = dailyStats.length > 0;
 													</text>
 												))}
 											</g>
+											{p.temp.tips.map((tip) => {
+												const { lx, ly } = tipLabelPos(tip);
+												return (
+													<g class="hist-tip">
+														<rect
+															x={tip.hitX}
+															y={0}
+															width={tip.hitW}
+															height={HIST_CHART_H - 8}
+															fill="transparent"
+														/>
+														<line
+															x1={tip.x}
+															y1={0}
+															x2={tip.x}
+															y2={HIST_CHART_H - 8}
+															class="hist-tip__crosshair"
+															stroke="currentColor"
+														/>
+														<circle
+															cx={tip.x}
+															cy={tip.y}
+															r="2.5"
+															class="hist-tip__dot"
+															fill="currentColor"
+														/>
+														<text
+															x={lx}
+															y={ly}
+															text-anchor="middle"
+															font-family="var(--font-mono), monospace"
+															font-size="8"
+															class="hist-tip__label"
+														>
+															<tspan x={lx} dy="0">{tip.line1}</tspan>
+															<tspan x={lx} dy="9">{tip.line2}</tspan>
+														</text>
+													</g>
+												);
+											})}
 										</svg>
 									) : (
 										<p class="hist-chart__empty">No temperature data in this window</p>
@@ -282,6 +333,7 @@ const hasHistory = dailyStats.length > 0;
 											preserveAspectRatio="none"
 											role="img"
 											aria-label={`Humidity for ${p.label}`}
+											style="overflow: visible; color: var(--chart-stroke-humidity);"
 										>
 											<title>Humidity ({units.humidity})</title>
 											<defs>
@@ -352,6 +404,46 @@ const hasHistory = dailyStats.length > 0;
 													</text>
 												))}
 											</g>
+											{p.humidity.tips.map((tip) => {
+												const { lx, ly } = tipLabelPos(tip);
+												return (
+													<g class="hist-tip">
+														<rect
+															x={tip.hitX}
+															y={0}
+															width={tip.hitW}
+															height={HIST_CHART_H - 8}
+															fill="transparent"
+														/>
+														<line
+															x1={tip.x}
+															y1={0}
+															x2={tip.x}
+															y2={HIST_CHART_H - 8}
+															class="hist-tip__crosshair"
+															stroke="currentColor"
+														/>
+														<circle
+															cx={tip.x}
+															cy={tip.y}
+															r="2.5"
+															class="hist-tip__dot"
+															fill="currentColor"
+														/>
+														<text
+															x={lx}
+															y={ly}
+															text-anchor="middle"
+															font-family="var(--font-mono), monospace"
+															font-size="8"
+															class="hist-tip__label"
+														>
+															<tspan x={lx} dy="0">{tip.line1}</tspan>
+															<tspan x={lx} dy="9">{tip.line2}</tspan>
+														</text>
+													</g>
+												);
+											})}
 										</svg>
 									) : (
 										<p class="hist-chart__empty">No humidity data in this window</p>
@@ -376,6 +468,7 @@ const hasHistory = dailyStats.length > 0;
 											preserveAspectRatio="none"
 											role="img"
 											aria-label={`Pressure for ${p.label}`}
+											style="overflow: visible; color: var(--chart-stroke-pressure);"
 										>
 											<title>Pressure ({units.pressure})</title>
 											<defs>
@@ -446,6 +539,46 @@ const hasHistory = dailyStats.length > 0;
 													</text>
 												))}
 											</g>
+											{p.pressure.tips.map((tip) => {
+												const { lx, ly } = tipLabelPos(tip);
+												return (
+													<g class="hist-tip">
+														<rect
+															x={tip.hitX}
+															y={0}
+															width={tip.hitW}
+															height={HIST_CHART_H - 8}
+															fill="transparent"
+														/>
+														<line
+															x1={tip.x}
+															y1={0}
+															x2={tip.x}
+															y2={HIST_CHART_H - 8}
+															class="hist-tip__crosshair"
+															stroke="currentColor"
+														/>
+														<circle
+															cx={tip.x}
+															cy={tip.y}
+															r="2.5"
+															class="hist-tip__dot"
+															fill="currentColor"
+														/>
+														<text
+															x={lx}
+															y={ly}
+															text-anchor="middle"
+															font-family="var(--font-mono), monospace"
+															font-size="8"
+															class="hist-tip__label"
+														>
+															<tspan x={lx} dy="0">{tip.line1}</tspan>
+															<tspan x={lx} dy="9">{tip.line2}</tspan>
+														</text>
+													</g>
+												);
+											})}
 										</svg>
 									) : (
 										<p class="hist-chart__empty">No pressure data in this window</p>
@@ -468,6 +601,7 @@ const hasHistory = dailyStats.length > 0;
 											preserveAspectRatio="none"
 											role="img"
 											aria-label={`Wind daily maximum for ${p.label}`}
+											style="overflow: visible; color: var(--chart-stroke-wind);"
 										>
 											<title>Wind daily max ({units.wind})</title>
 											<line
@@ -525,6 +659,46 @@ const hasHistory = dailyStats.length > 0;
 													</text>
 												))}
 											</g>
+											{p.wind.tips.map((tip) => {
+												const { lx, ly } = tipLabelPos(tip);
+												return (
+													<g class="hist-tip">
+														<rect
+															x={tip.hitX}
+															y={0}
+															width={tip.hitW}
+															height={HIST_CHART_H - 8}
+															fill="transparent"
+														/>
+														<line
+															x1={tip.x}
+															y1={0}
+															x2={tip.x}
+															y2={HIST_CHART_H - 8}
+															class="hist-tip__crosshair"
+															stroke="currentColor"
+														/>
+														<circle
+															cx={tip.x}
+															cy={tip.y}
+															r="2.5"
+															class="hist-tip__dot"
+															fill="currentColor"
+														/>
+														<text
+															x={lx}
+															y={ly}
+															text-anchor="middle"
+															font-family="var(--font-mono), monospace"
+															font-size="8"
+															class="hist-tip__label"
+														>
+															<tspan x={lx} dy="0">{tip.line1}</tspan>
+															<tspan x={lx} dy="9">{tip.line2}</tspan>
+														</text>
+													</g>
+												);
+											})}
 										</svg>
 									) : (
 										<p class="hist-chart__empty">No wind data in this window</p>
@@ -545,3 +719,32 @@ const hasHistory = dailyStats.length > 0;
 		</section>
 	)
 }
+
+<style>
+	.hist-tip__crosshair,
+	.hist-tip__dot,
+	.hist-tip__label {
+		opacity: 0;
+		transition: opacity 0.1s ease;
+		pointer-events: none;
+	}
+
+	.hist-tip:hover .hist-tip__crosshair {
+		opacity: 0.35;
+		stroke-width: 0.5;
+		stroke-dasharray: 2 3;
+	}
+
+	.hist-tip:hover .hist-tip__dot {
+		opacity: 1;
+	}
+
+	.hist-tip:hover .hist-tip__label {
+		opacity: 1;
+		fill: var(--text-primary, currentColor);
+		paint-order: stroke fill;
+		stroke: var(--bg, white);
+		stroke-width: 3px;
+		stroke-linejoin: round;
+	}
+</style>
