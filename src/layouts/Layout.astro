@@ -22,15 +22,26 @@ const {
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
+		<meta name="theme-color" content="#0b0c10" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
 			href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Oswald:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=Azeret+Mono:wght@400;500;600&display=swap"
 			rel="stylesheet"
 		/>
+		<link rel="manifest" href="/manifest.webmanifest" />
 		<title>{title}</title>
 	</head>
 	<body class:list={['site-body', bodyClass]}>
 		<slot />
+		<script>
+			if ('serviceWorker' in navigator) {
+				window.addEventListener('load', () => {
+					navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
+						// No-op: SW registration failures should not break the site.
+					});
+				});
+			}
+		</script>
 	</body>
 </html>

@@ -56,6 +56,18 @@ npm run build    # static output in dist/ (uses fixtures unless HASS_* are set)
 
 With real Home Assistant, set `HASS_URL`, `HASS_TOKEN` in `.env` before building.
 
+## Offline + PWA behavior
+
+This site is a static build that embeds weather readings into HTML at build time. It includes:
+
+- **Stale-while-revalidate navigation caching**: repeat visits can load instantly from cache while the service worker fetches a newer deployed build in the background.
+- **Static asset caching**: Astro build assets (e.g. `/_astro/*`), icons, and the web app manifest are cached for faster repeat loads.
+- **Installable metadata**: a `manifest.webmanifest` is provided so supported browsers can install the site.
+
+Notes:
+- If you deploy a new build, users may briefly see cached pages first; a refresh or the next navigation should use the updated version once it has been fetched.
+- This does not make readings “live” beyond the rebuild cadence; it only improves performance and resilience for repeat visits.
+
 ## Tech stack
 
 | Layer | Technology |

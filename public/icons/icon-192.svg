@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" role="img" aria-label="Tararua Wx">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0c10"/>
+      <stop offset="1" stop-color="#161a22"/>
+    </linearGradient>
+    <radialGradient id="r" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#00d4ff" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#00d4ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="0" y="0" width="192" height="192" rx="40" fill="url(#g)"/>
+  <rect x="0" y="0" width="192" height="192" rx="40" fill="url(#r)"/>
+
+  <!-- ridge -->
+  <path d="M28 128 L64 94 L82 110 L112 78 L140 102 L164 86 L164 144 L28 144 Z" fill="#ffffff" fill-opacity="0.92"/>
+
+  <!-- wind glyph -->
+  <path d="M44 64 C64 52, 86 52, 102 60 C118 68, 136 66, 146 58" fill="none" stroke="#00d4ff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+  <path d="M52 84 C72 72, 94 72, 112 80 C128 87, 142 86, 152 80" fill="none" stroke="#00d4ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
+</svg>
+

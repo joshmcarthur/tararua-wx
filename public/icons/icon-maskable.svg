@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Tararua Wx (maskable)">
+  <!--
+    Maskable icons should keep important content inside the safe zone.
+    This icon uses a full-bleed background with centered glyphs.
+  -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0c10"/>
+      <stop offset="1" stop-color="#161a22"/>
+    </linearGradient>
+    <radialGradient id="r" cx="40%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#00d4ff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#00d4ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Full-bleed background for maskable -->
+  <rect x="0" y="0" width="512" height="512" fill="url(#g)"/>
+  <rect x="0" y="0" width="512" height="512" fill="url(#r)"/>
+
+  <!-- Safe-zone group (~20% inset) -->
+  <g transform="translate(102 102)">
+    <!-- ridge -->
+    <path d="M0 260 L76 184 L124 226 L200 142 L268 208 L308 176 L308 308 L0 308 Z" fill="#ffffff" fill-opacity="0.92"/>
+
+    <!-- wind glyph -->
+    <path d="M34 86 C84 54, 144 52, 184 74 C226 96, 270 90, 294 74" fill="none" stroke="#00d4ff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+    <path d="M48 132 C104 96, 168 94, 216 116 C254 134, 282 132, 302 120" fill="none" stroke="#00d4ff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
+  </g>
+</svg>
+
