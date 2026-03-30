@@ -14,6 +14,8 @@ const outlineWord = parts.length > 1 ? parts[parts.length - 1] : '';
 const solidName =
 	parts.length > 1 ? parts.slice(0, -1).join(' ') : node.name;
 
+const ridgePath = node.ridgePath?.trim();
+
 const [lat, lon] = node.coordinates;
 const latStr = lat < 0 ? `${Math.abs(lat).toFixed(2)}°S` : `${lat.toFixed(2)}°N`;
 const lonStr = lon < 0 ? `${Math.abs(lon).toFixed(2)}°W` : `${lon.toFixed(2)}°E`;
@@ -48,18 +50,24 @@ function fmtTemp(v: number, digits = 1): string {
 		</svg>
 		<svg
 			class="dt-hero__mountains"
-			viewBox="0 0 900 120"
+			viewBox={ridgePath ? '0 0 500 50' : '0 0 900 120'}
 			preserveAspectRatio="none"
 			aria-hidden="true"
 		>
-			<path
-				class="dt-hero__mountain-far"
-				d="M0,80 Q60,50 120,60 Q180,70 240,40 Q300,10 360,30 Q420,50 480,25 Q540,0 600,20 Q660,40 720,15 Q780,0 840,30 L900,20 L900,120 L0,120 Z"
-			/>
-			<path
-				class="dt-hero__mountain-near"
-				d="M0,90 Q80,65 160,75 Q240,85 320,55 Q400,30 480,50 Q560,70 640,45 Q720,20 800,50 L900,40 L900,120 L0,120 Z"
-			/>
+			{ridgePath ? (
+				<path class="dt-hero__mountain-near" d={ridgePath} />
+			) : (
+				<>
+					<path
+						class="dt-hero__mountain-far"
+						d="M0,80 Q60,50 120,60 Q180,70 240,40 Q300,10 360,30 Q420,50 480,25 Q540,0 600,20 Q660,40 720,15 Q780,0 840,30 L900,20 L900,120 L0,120 Z"
+					/>
+					<path
+						class="dt-hero__mountain-near"
+						d="M0,90 Q80,65 160,75 Q240,85 320,55 Q400,30 480,50 Q560,70 640,45 Q720,20 800,50 L900,40 L900,120 L0,120 Z"
+					/>
+				</>
+			)}
 		</svg>
 	</div>
 	<div class="dt-hero__content">
