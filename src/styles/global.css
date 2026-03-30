@@ -164,8 +164,9 @@ body.site-body {
 .node-grid {
 	display: grid;
 	grid-template-columns: 1fr;
-	gap: 1px;
-	margin-top: 0;
+	row-gap: 1rem;
+	column-gap: 0.75rem;
+	margin-top: 1.5rem;
 }
 
 @media (min-width: 40rem) {
@@ -186,23 +187,21 @@ body.site-body {
 	position: relative;
 	overflow: hidden;
 	background: var(--bg);
-	transition: background 0.3s ease;
+	border: 1px solid var(--border-soft);
+	border-radius: 0.5rem;
+	transition: border-color 0.25s ease;
 }
 
 .ov-card:hover {
-	background: var(--bg);
-	filter: brightness(0.98);
+	border-color: var(--border);
 }
 
 @media (prefers-color-scheme: dark) {
-	.ov-card:hover {
-		background: #0f1318;
+	.ov-card {
+		border-color: rgba(255, 255, 255, 0.08);
 	}
-}
-
-@media (prefers-color-scheme: light) {
 	.ov-card:hover {
-		background: #efe9df;
+		border-color: rgba(255, 255, 255, 0.22);
 	}
 }
 
