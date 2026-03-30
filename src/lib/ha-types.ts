@@ -17,3 +17,26 @@ export type HistoryPoint = {
 	value: number;
 	timestamp: Date;
 };
+
+/** One row per calendar day (Pacific/Auckland), built at build time from raw history */
+export type DailyStats = {
+	date: string;
+	tempMin: number;
+	tempMax: number;
+	tempMean: number;
+	humidityMean: number;
+	humidityMax: number;
+	pressureMin: number;
+	pressureMax: number;
+	pressureMean: number;
+	windMax: number;
+	windMean: number;
+	sparse: boolean;
+};
+
+export type DailyStatsInput = {
+	tempHistory: HistoryPoint[];
+	pressureHistory: HistoryPoint[];
+	humidityHistory: HistoryPoint[];
+	windHistory: HistoryPoint[];
+};

@@ -81,7 +81,11 @@ const HISTORY_FACTORIES: Record<
 			'sensor.tarawx_kime_hut_temperature',
 			hours,
 			end,
-			(h, total) => 9.2 - (h / total) * 2.4 + Math.sin(h * 0.5) * 0.35,
+			(h, total) => {
+				const t = total > 0 ? h / total : 0;
+				const season = Math.sin(t * Math.PI * 2) * 6;
+				return 8 + season + Math.sin(h * 0.15) * 1.2 - (h / Math.max(total, 1)) * 1.5;
+			},
 			'°C',
 		),
 	'sensor.tarawx_kime_hut_humidity': (hours, end) =>
@@ -89,7 +93,11 @@ const HISTORY_FACTORIES: Record<
 			'sensor.tarawx_kime_hut_humidity',
 			hours,
 			end,
-			(h, total) => 78 + (h / total) * 14 + Math.cos(h * 0.4) * 3,
+			(h, total) => {
+				const t = total > 0 ? h / total : 0;
+				const season = Math.cos(t * Math.PI * 2) * 12;
+				return 82 + season + Math.cos(h * 0.12) * 4;
+			},
 			'%',
 		),
 	'sensor.tarawx_kime_hut_pressure': (hours, end) =>
@@ -97,7 +105,10 @@ const HISTORY_FACTORIES: Record<
 			'sensor.tarawx_kime_hut_pressure',
 			hours,
 			end,
-			(h, total) => 1001.5 - (h / total) * 9.2 + Math.sin(h * 0.3) * 0.8,
+			(h, total) => {
+				const t = total > 0 ? h / total : 0;
+				return 998 + Math.sin(t * Math.PI * 2) * 4 + Math.sin(h * 0.08) * 1.2;
+			},
 			'hPa',
 		),
 	'sensor.tarawx_kime_hut_wind_speed': (hours, end) =>
@@ -105,7 +116,11 @@ const HISTORY_FACTORIES: Record<
 			'sensor.tarawx_kime_hut_wind_speed',
 			hours,
 			end,
-			(h, total) => 22 + (h / total) * 18 + Math.sin(h * 0.7) * 6,
+			(h, total) => {
+				const t = total > 0 ? h / total : 0;
+				const gust = Math.sin(t * Math.PI * 3) * 25;
+				return Math.max(0, 18 + gust + Math.sin(h * 0.2) * 8);
+			},
 			'km/h',
 		),
 };

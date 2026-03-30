@@ -1,0 +1,547 @@
+---
+import type { DailyStats } from '../lib/ha-types';
+import type { HistoricalSummary } from '../lib/hass';
+import {
+	buildLineArea,
+	buildTempBand,
+	buildWindBars,
+	HIST_CHART_H,
+	HIST_CHART_W,
+	sliceLastDays,
+	xAxisTicks,
+} from '../lib/history-charts';
+
+interface Props {
+	nodeId: string;
+	dailyStats: DailyStats[];
+	summary: HistoricalSummary;
+	units: {
+		temp: string;
+		pressure: string;
+		humidity: string;
+		wind: string;
+	};
+}
+
+const { nodeId, dailyStats, summary, units } = Astro.props;
+
+const windows = [
+	{ key: '7d', days: 7, label: '7d' },
+	{ key: '30d', days: 30, label: '30d' },
+	{ key: '90d', days: 90, label: '90d' },
+	{ key: '1y', days: 365, label: '1y' },
+] as const;
+
+function makePanel(w: (typeof windows)[number]) {
+	const slice = sliceLastDays(dailyStats, w.days);
+	return {
+		...w,
+		slice,
+		temp: buildTempBand(slice),
+		humidity: buildLineArea(slice, (d) => d.humidityMean),
+		pressure: buildLineArea(slice, (d) => d.pressureMean),
+		wind: buildWindBars(slice),
+		ticks: xAxisTicks(slice.map((d) => d.date)),
+	};
+}
+
+const panels = windows.map(makePanel);
+
+function fmtTemp(n: number): string {
+	if (Number.isNaN(n)) return '—';
+	return n.toFixed(1);
+}
+
+function fmtDelta(n: number | null): string {
+	if (n === null || Number.isNaN(n)) return '—';
+	const sign = n >= 0 ? '+' : '';
+	return `${sign}${n.toFixed(1)}`;
+}
+
+function formatRecordDate(iso: string | null): string {
+	if (!iso) return '';
+	const [y, m, day] = iso.split('-').map(Number);
+	const d = new Date(Date.UTC(y, m - 1, day));
+	return d.toLocaleDateString('en-NZ', {
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
+		timeZone: 'UTC',
+	});
+}
+
+const hasHistory = dailyStats.length > 0;
+---
+
+{
+	hasHistory ? (
+		<section class="hist-section" aria-labelledby={`hist-heading-${nodeId}`}>
+			<h2 class="hist-section__eyebrow" id={`hist-heading-${nodeId}`}>
+				Historical
+			</h2>
+			<p class="hist-section__lead">
+				Daily aggregates from sensor history (Pacific/Auckland days). Sparse days
+				had fewer than four samples.
+			</p>
+
+			<div class="hist-summary dt-readings">
+				<div class="dt-reading">
+					<div class="dt-reading__label">Year low</div>
+					<div class="dt-reading__value">
+						{fmtTemp(summary.annualTempMin)}
+						<span class="dt-reading__unit">{units.temp}</span>
+					</div>
+				</div>
+				<div class="dt-reading">
+					<div class="dt-reading__label">Year high</div>
+					<div class="dt-reading__value">
+						{fmtTemp(summary.annualTempMax)}
+						<span class="dt-reading__unit">{units.temp}</span>
+					</div>
+				</div>
+				<div class="dt-reading">
+					<div class="dt-reading__label">This month vs prev</div>
+					<div class="dt-reading__value hist-summary__delta">
+						{summary.thisMonthMeanTemp != null ? (
+							<>
+								{fmtTemp(summary.thisMonthMeanTemp)}
+								<span class="dt-reading__unit">{units.temp}</span>
+							</>
+						) : (
+							<span class="hist-summary__dash">—</span>
+						)}
+						<span
+							class:list={[
+								'hist-summary__change',
+								summary.monthMeanDelta != null &&
+									summary.monthMeanDelta > 0 &&
+									'hist-summary__change--up',
+								summary.monthMeanDelta != null &&
+									summary.monthMeanDelta < 0 &&
+									'hist-summary__change--down',
+							]}
+						>
+							{summary.monthMeanDelta != null
+								? ` (${fmtDelta(summary.monthMeanDelta)})`
+								: ''}
+						</span>
+					</div>
+				</div>
+				<div class="dt-reading">
+					<div class="dt-reading__label">Record gust (period)</div>
+					<div class="dt-reading__value">
+						{summary.recordWindMax > 0 ? (
+							<>
+								{Math.round(summary.recordWindMax)}
+								<span class="dt-reading__unit">{units.wind}</span>
+							</>
+						) : (
+							<span class="hist-summary__dash">—</span>
+						)}
+					</div>
+					{summary.recordWindDate && (
+						<div class="hist-summary__sub">{formatRecordDate(summary.recordWindDate)}</div>
+					)}
+				</div>
+			</div>
+
+			<div class="hist-tabs">
+				{panels.map((p, i) => (
+					<input
+						type="radio"
+						name={`hist-${nodeId}`}
+						id={`hist-${p.key}-${nodeId}`}
+						class="hist-tab-input"
+						checked={i === 0}
+					/>
+				))}
+
+				<div class="hist-tabs__labels">
+					{panels.map((p) => (
+						<label class="hist-tabs__label" for={`hist-${p.key}-${nodeId}`}>
+							{p.label}
+						</label>
+					))}
+				</div>
+
+				<div class="hist-panels">
+					{panels.map((p) => (
+						<div class:list={['hist-panel', `hist-panel--${p.key}`]}>
+							<div class="hist-charts">
+								<div class="hist-chart-block">
+									<div class="dt-chart-block__header">
+										<span class="dt-chart-block__label">
+											Temperature — {p.label}
+										</span>
+										<span class="dt-chart-block__range">
+											{p.temp.rangeLabel} {units.temp}
+										</span>
+									</div>
+									{p.temp.hasData ? (
+										<svg
+											class="hist-chart__svg"
+											viewBox={`0 0 ${HIST_CHART_W} ${HIST_CHART_H}`}
+											width={HIST_CHART_W}
+											height={HIST_CHART_H}
+											preserveAspectRatio="none"
+											role="img"
+											aria-label={`Temperature min–max band for ${p.label}`}
+										>
+											<title>
+												Temperature daily range ({units.temp})
+											</title>
+											<defs>
+												<linearGradient
+													id={`hist-temp-fill-${nodeId}-${p.key}`}
+													x1="0"
+													y1="0"
+													x2="0"
+													y2="1"
+												>
+													<stop
+														offset="0%"
+														style="stop-color: var(--chart-fill-temp-from); stop-opacity: 1"
+													/>
+													<stop
+														offset="100%"
+														style="stop-color: var(--chart-fill-temp-to); stop-opacity: 1"
+													/>
+												</linearGradient>
+											</defs>
+											<line
+												x1="0"
+												y1="20"
+												x2={HIST_CHART_W}
+												y2="20"
+												stroke="var(--chart-grid)"
+												stroke-width="0.5"
+											/>
+											<line
+												x1="0"
+												y1="40"
+												x2={HIST_CHART_W}
+												y2="40"
+												stroke="var(--chart-grid)"
+												stroke-width="0.5"
+											/>
+											<line
+												x1="0"
+												y1="60"
+												x2={HIST_CHART_W}
+												y2="60"
+												stroke="var(--chart-grid)"
+												stroke-width="0.5"
+											/>
+											{p.temp.bandD && (
+												<path
+													d={p.temp.bandD}
+													fill={`url(#hist-temp-fill-${nodeId}-${p.key})`}
+												/>
+											)}
+											{p.temp.meanD && (
+												<path
+													d={p.temp.meanD}
+													fill="none"
+													stroke="var(--chart-stroke-temp)"
+													stroke-width="1.5"
+													stroke-linecap="round"
+												/>
+											)}
+											<g
+												font-family="var(--font-mono), monospace"
+												font-size="8"
+												fill="var(--chart-axis)"
+											>
+												{p.ticks.map((t) => (
+													<text x={t.x} y="76">
+														{t.text}
+													</text>
+												))}
+											</g>
+										</svg>
+									) : (
+										<p class="hist-chart__empty">No temperature data in this window</p>
+									)}
+								</div>
+
+								<div class="hist-chart-block">
+									<div class="dt-chart-block__header">
+										<span class="dt-chart-block__label">
+											Humidity — {p.label}
+										</span>
+										<span class="dt-chart-block__range">
+											{p.humidity.rangeLabel} {units.humidity}
+										</span>
+									</div>
+									{p.humidity.hasData ? (
+										<svg
+											class="hist-chart__svg"
+											viewBox={`0 0 ${HIST_CHART_W} ${HIST_CHART_H}`}
+											width={HIST_CHART_W}
+											height={HIST_CHART_H}
+											preserveAspectRatio="none"
+											role="img"
+											aria-label={`Humidity for ${p.label}`}
+										>
+											<title>Humidity ({units.humidity})</title>
+											<defs>
+												<linearGradient
+													id={`hist-hum-fill-${nodeId}-${p.key}`}
+													x1="0"
+													y1="0"
+													x2="0"
+													y2="1"
+												>
+													<stop
+														offset="0%"
+														style="stop-color: var(--chart-fill-humidity-from); stop-opacity: 1"
+													/>
+													<stop
+														offset="100%"
+														style="stop-color: var(--chart-fill-humidity-to); stop-opacity: 1"
+													/>
+												</linearGradient>
+											</defs>
+											<line
+												x1="0"
+												y1="20"
+												x2={HIST_CHART_W}
+												y2="20"
+												stroke="var(--chart-grid)"
+												stroke-width="0.5"
+											/>
+											<line
+												x1="0"
+												y1="40"
+												x2={HIST_CHART_W}
+												y2="40"
+												stroke="var(--chart-grid)"
+												stroke-width="0.5"
+											/>
+											<line
+												x1="0"
+												y1="60"
+												x2={HIST_CHART_W}
+												y2="60"
+												stroke="var(--chart-grid)"
+												stroke-width="0.5"
+											/>
+											{p.humidity.fillD && (
+												<path
+													d={p.humidity.fillD}
+													fill={`url(#hist-hum-fill-${nodeId}-${p.key})`}
+												/>
+											)}
+											{p.humidity.lineD && (
+												<path
+													d={p.humidity.lineD}
+													fill="none"
+													stroke="var(--chart-stroke-humidity)"
+													stroke-width="1.5"
+													stroke-linecap="round"
+												/>
+											)}
+											<g
+												font-family="var(--font-mono), monospace"
+												font-size="8"
+												fill="var(--chart-axis)"
+											>
+												{p.ticks.map((t) => (
+													<text x={t.x} y="76">
+														{t.text}
+													</text>
+												))}
+											</g>
+										</svg>
+									) : (
+										<p class="hist-chart__empty">No humidity data in this window</p>
+									)}
+								</div>
+
+								<div class="hist-chart-block">
+									<div class="dt-chart-block__header">
+										<span class="dt-chart-block__label">
+											Pressure — {p.label}
+										</span>
+										<span class="dt-chart-block__range">
+											{p.pressure.rangeLabel} {units.pressure}
+										</span>
+									</div>
+									{p.pressure.hasData ? (
+										<svg
+											class="hist-chart__svg"
+											viewBox={`0 0 ${HIST_CHART_W} ${HIST_CHART_H}`}
+											width={HIST_CHART_W}
+											height={HIST_CHART_H}
+											preserveAspectRatio="none"
+											role="img"
+											aria-label={`Pressure for ${p.label}`}
+										>
+											<title>Pressure ({units.pressure})</title>
+											<defs>
+												<linearGradient
+													id={`hist-press-fill-${nodeId}-${p.key}`}
+													x1="0"
+													y1="0"
+													x2="0"
+													y2="1"
+												>
+													<stop
+														offset="0%"
+														style="stop-color: var(--chart-fill-pressure-from); stop-opacity: 1"
+													/>
+													<stop
+														offset="100%"
+														style="stop-color: var(--chart-fill-pressure-to); stop-opacity: 1"
+													/>
+												</linearGradient>
+											</defs>
+											<line
+												x1="0"
+												y1="20"
+												x2={HIST_CHART_W}
+												y2="20"
+												stroke="var(--chart-grid)"
+												stroke-width="0.5"
+											/>
+											<line
+												x1="0"
+												y1="40"
+												x2={HIST_CHART_W}
+												y2="40"
+												stroke="var(--chart-grid)"
+												stroke-width="0.5"
+											/>
+											<line
+												x1="0"
+												y1="60"
+												x2={HIST_CHART_W}
+												y2="60"
+												stroke="var(--chart-grid)"
+												stroke-width="0.5"
+											/>
+											{p.pressure.fillD && (
+												<path
+													d={p.pressure.fillD}
+													fill={`url(#hist-press-fill-${nodeId}-${p.key})`}
+												/>
+											)}
+											{p.pressure.lineD && (
+												<path
+													d={p.pressure.lineD}
+													fill="none"
+													stroke="var(--chart-stroke-pressure)"
+													stroke-width="1.5"
+													stroke-linecap="round"
+												/>
+											)}
+											<g
+												font-family="var(--font-mono), monospace"
+												font-size="8"
+												fill="var(--chart-axis)"
+											>
+												{p.ticks.map((t) => (
+													<text x={t.x} y="76">
+														{t.text}
+													</text>
+												))}
+											</g>
+										</svg>
+									) : (
+										<p class="hist-chart__empty">No pressure data in this window</p>
+									)}
+								</div>
+
+								<div class="hist-chart-block">
+									<div class="dt-chart-block__header">
+										<span class="dt-chart-block__label">
+											Wind (daily max) — {p.label}
+										</span>
+										<span class="dt-chart-block__range">{p.wind.rangeLabel}</span>
+									</div>
+									{p.wind.hasData ? (
+										<svg
+											class="hist-chart__svg"
+											viewBox={`0 0 ${HIST_CHART_W} ${HIST_CHART_H}`}
+											width={HIST_CHART_W}
+											height={HIST_CHART_H}
+											preserveAspectRatio="none"
+											role="img"
+											aria-label={`Wind daily maximum for ${p.label}`}
+										>
+											<title>Wind daily max ({units.wind})</title>
+											<line
+												x1="0"
+												y1="20"
+												x2={HIST_CHART_W}
+												y2="20"
+												stroke="var(--chart-grid)"
+												stroke-width="0.5"
+											/>
+											<line
+												x1="0"
+												y1="40"
+												x2={HIST_CHART_W}
+												y2="40"
+												stroke="var(--chart-grid)"
+												stroke-width="0.5"
+											/>
+											<line
+												x1="0"
+												y1="60"
+												x2={HIST_CHART_W}
+												y2="60"
+												stroke="var(--chart-grid)"
+												stroke-width="0.5"
+											/>
+											{p.wind.barRects.map((b) => (
+												<rect
+													x={b.x}
+													y={b.y}
+													width={b.w}
+													height={b.h}
+													fill="var(--chart-stroke-wind)"
+													opacity={b.sparse ? 0.35 : 0.55}
+													rx="1"
+												/>
+											))}
+											{p.wind.meanD && (
+												<path
+													d={p.wind.meanD}
+													fill="none"
+													stroke="var(--chart-stroke-wind-mean)"
+													stroke-width="1.25"
+													stroke-linecap="round"
+												/>
+											)}
+											<g
+												font-family="var(--font-mono), monospace"
+												font-size="8"
+												fill="var(--chart-axis)"
+											>
+												{p.ticks.map((t) => (
+													<text x={t.x} y="76">
+														{t.text}
+													</text>
+												))}
+											</g>
+										</svg>
+									) : (
+										<p class="hist-chart__empty">No wind data in this window</p>
+									)}
+								</div>
+							</div>
+						</div>
+					))}
+				</div>
+			</div>
+		</section>
+	) : (
+		<section class="hist-section hist-section--empty" aria-labelledby={`hist-heading-${nodeId}`}>
+			<h2 class="hist-section__eyebrow" id={`hist-heading-${nodeId}`}>
+				Historical
+			</h2>
+			<p class="hist-chart__empty">No historical data available for this location yet.</p>
+		</section>
+	)
+}

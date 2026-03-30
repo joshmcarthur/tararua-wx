@@ -100,7 +100,7 @@ GET /api/history/period/<ISO8601_start>?filter_entity_id=<entity_id>&end_time=<I
 Authorization: Bearer <long-lived-access-token>
 ```
 
-Returns an array of state changes over the requested period. The build typically fetches the last 24–48 hours for trend charts.
+Returns an array of state changes over the requested period. The build typically fetches the last 24 hours for overview/detail sparklines, and up to one year (8760 hours) per entity on location detail pages for daily-aggregated historical charts.
 
 ### Authentication
 

@@ -2,9 +2,15 @@
 import Layout from '../layouts/Layout.astro';
 import { nodes } from '../nodes.config';
 import type { WeatherNode } from '../nodes.config';
-import { getCurrentState, getHistory } from '../lib/hass';
+import {
+	buildDailyStats,
+	getCurrentState,
+	getHistory,
+	summarizeDailyHistory,
+} from '../lib/hass';
 import RidgeHero from '../components/RidgeHero.astro';
 import Sparkline from '../components/Sparkline.astro';
+import HistoricalCharts from '../components/HistoricalCharts.astro';
 
 export function getStaticPaths() {
 	return nodes.map((node) => ({
@@ -25,10 +31,34 @@ const [temp, humidity, pressure, wind] = await Promise.all([
 	getCurrentState(node.entities.pressure),
 	getCurrentState(node.entities.windSpeed),
 ]);
-const [tempHistory, pressureHistory] = await Promise.all([
-	getHistory(node.entities.temperature, 24),
-	getHistory(node.entities.pressure, 24),
+const builtAt = new Date();
+const hourMs = 60 * 60 * 1000;
+const day24hStart = new Date(builtAt.getTime() - 24 * hourMs);
+
+const [
+	tempHistoryYear,
+	pressureHistoryYear,
+	humidityHistoryYear,
+	windHistoryYear,
+] = await Promise.all([
+	getHistory(node.entities.temperature, 8760),
+	getHistory(node.entities.pressure, 8760),
+	getHistory(node.entities.humidity, 8760),
+	getHistory(node.entities.windSpeed, 8760),
 ]);
+
+const tempHistory = tempHistoryYear.filter((p) => p.timestamp >= day24hStart);
+const pressureHistory = pressureHistoryYear.filter(
+	(p) => p.timestamp >= day24hStart,
+);
+
+const dailyStats = buildDailyStats({
+	tempHistory: tempHistoryYear,
+	pressureHistory: pressureHistoryYear,
+	humidityHistory: humidityHistoryYear,
+	windHistory: windHistoryYear,
+});
+const historicalSummary = summarizeDailyHistory(dailyStats, builtAt);
 
 function fmt(v: number, digits = 1): string {
 	return v.toFixed(digits);
@@ -160,6 +190,18 @@ const mapHref = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}&zoom=13`
 				</div>
 			</div>
 		</div>
+
+		<HistoricalCharts
+			nodeId={node.id}
+			dailyStats={dailyStats}
+			summary={historicalSummary}
+			units={{
+				temp: temp.unit,
+				pressure: pressure.unit,
+				humidity: humidity.unit || '%',
+				wind: wind.unit,
+			}}
+		/>
 
 		<p class="detail-linz">
 			<a href={mapHref} rel="noopener noreferrer" target="_blank">
