@@ -38,5 +38,6 @@ export type DailyStatsInput = {
 	tempHistory: HistoryPoint[];
 	pressureHistory: HistoryPoint[];
 	humidityHistory: HistoryPoint[];
-	windHistory: HistoryPoint[];
+	/** Omit or pass `[]` when the node has no wind sensor */
+	windHistory?: HistoryPoint[];
 };

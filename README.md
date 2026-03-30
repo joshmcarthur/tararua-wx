@@ -54,7 +54,7 @@ npm run dev      # http://localhost:4321
 npm run build    # static output in dist/ (uses fixtures unless HASS_* are set)
 ```
 
-With real Home Assistant, set `HASS_URL`, `HASS_TOKEN`, and `USE_FIXTURES=false` in `.env` before building.
+With real Home Assistant, set `HASS_URL`, `HASS_TOKEN` in `.env` before building.
 
 ## Tech stack
 

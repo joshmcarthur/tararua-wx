@@ -8,7 +8,6 @@ import type {
 import { getFixtureCurrent, getFixtureHistory } from './fixtures';
 
 function useFixtures(): boolean {
-	if (import.meta.env.USE_FIXTURES === 'true') return true;
 	const url = import.meta.env.HASS_URL?.trim();
 	const token = import.meta.env.HASS_TOKEN?.trim();
 	return !url || !token;
@@ -27,6 +26,12 @@ function hassHeaders(): HeadersInit {
 		Authorization: `Bearer ${token}`,
 		'Content-Type': 'application/json',
 	};
+}
+
+/** Placeholder when a node has no entity for a metric (e.g. optional wind) */
+export function absentSensorReading(): SensorReading {
+	const now = new Date();
+	return { value: Number.NaN, unit: '', lastUpdated: now };
 }
 
 export function parseHaStateObject(row: HaStateObject): SensorReading {
@@ -59,8 +64,7 @@ function historyToPoints(rows: HaStateObject[]): HistoryPoint[] {
 }
 
 /**
- * Current sensor value from Home Assistant, or fixtures when `USE_FIXTURES=true`
- * or credentials are missing.
+ * Current sensor value from Home Assistant, or fixtures when credentials are missing
  */
 export async function getCurrentState(entityId: string): Promise<SensorReading> {
 	if (useFixtures()) {
@@ -142,10 +146,11 @@ function agg(vals: number[]): { min: number; max: number; mean: number } {
  * Days with fewer than four samples in any contributing series are marked `sparse`.
  */
 export function buildDailyStats(input: DailyStatsInput): DailyStats[] {
+	const windPts = input.windHistory ?? [];
 	const tMap = groupByDay(input.tempHistory);
 	const hMap = groupByDay(input.humidityHistory);
 	const pMap = groupByDay(input.pressureHistory);
-	const wMap = groupByDay(input.windHistory);
+	const wMap = groupByDay(windPts);
 	const allDates = new Set<string>([
 		...tMap.keys(),
 		...hMap.keys(),

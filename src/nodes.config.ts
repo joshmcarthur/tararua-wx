@@ -6,7 +6,8 @@ export type NodeEntities = {
 	temperature: string;
 	humidity: string;
 	pressure: string;
-	windSpeed: string;
+	/** When omitted, wind is not shown and no wind history is fetched */
+	windSpeed?: string;
 };
 
 export type ThemeGradients = {
