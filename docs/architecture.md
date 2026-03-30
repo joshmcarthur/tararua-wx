@@ -2,7 +2,7 @@
 
 ## Overview
 
-TaraWx is a **build-time static site**. There is no live backend serving the public site — all data is fetched from Home Assistant at build time, embedded into the generated HTML and JSON, and the result is served as plain static files.
+Tararua Wx is a **build-time static site**. There is no live backend serving the public site — all data is fetched from Home Assistant at build time, embedded into the generated HTML and JSON, and the result is served as plain static files.
 
 This keeps the public surface area minimal (no API to attack, no database, no secrets in production) and makes the site extremely fast and low-bandwidth.
 

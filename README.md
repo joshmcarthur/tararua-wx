@@ -1,4 +1,4 @@
-# TaraWx
+# Tararua Wx
 
 A public weather dashboard showing real-time and historical conditions from sensor nodes deployed at huts and peaks in the [Tararua Range](https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/), New Zealand.
 
