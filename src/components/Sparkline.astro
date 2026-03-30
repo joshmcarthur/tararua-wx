@@ -1,0 +1,237 @@
+---
+import type { HistoryPoint } from '../lib/ha-types';
+
+interface Props {
+	label: string;
+	unit: string;
+	points: HistoryPoint[];
+	/** compact = overview card (300×28); expanded = detail charts (400×80) */
+	variant?: 'compact' | 'expanded';
+	/** Unique id fragment for SVG defs (avoid clashes when multiple on page) */
+	uid: string;
+	/** Show horizontal grid + time labels (detail page) */
+	showAxis?: boolean;
+	/** Stroke + area tint: overview spark vs detail metric charts */
+	chartKind?: 'overview' | 'detail-temp' | 'detail-pressure';
+}
+
+const {
+	label,
+	unit,
+	points,
+	variant = 'compact',
+	uid,
+	showAxis = false,
+	chartKind = 'overview',
+} = Astro.props;
+
+const strokeVar =
+	chartKind === 'detail-temp'
+		? 'var(--chart-stroke-temp)'
+		: chartKind === 'detail-pressure'
+			? 'var(--chart-stroke-pressure)'
+			: 'var(--spark-stroke)';
+const fillStopA =
+	chartKind === 'detail-temp'
+		? 'var(--chart-fill-temp-from)'
+		: chartKind === 'detail-pressure'
+			? 'var(--chart-fill-pressure-from)'
+			: 'var(--spark-fill-from)';
+const fillStopB =
+	chartKind === 'detail-temp'
+		? 'var(--chart-fill-temp-to)'
+		: chartKind === 'detail-pressure'
+			? 'var(--chart-fill-pressure-to)'
+			: 'var(--spark-fill-to)';
+
+const width = variant === 'expanded' ? 400 : 300;
+const height = variant === 'expanded' ? 80 : 28;
+const padX = variant === 'expanded' ? 0 : 0;
+const padY = variant === 'expanded' ? 4 : 2;
+const innerW = width - padX * 2;
+const innerH = height - padY * 2;
+type Pt = { x: number; y: number };
+
+function toPoints(vals: number[]): Pt[] {
+	if (vals.length === 0) return [];
+	const min = Math.min(...vals);
+	const max = Math.max(...vals);
+	const range = max - min || 1;
+	return vals.map((v, i) => {
+		const x =
+			vals.length === 1
+				? padX + innerW / 2
+				: padX + (i / (vals.length - 1)) * innerW;
+		const y = padY + innerH - ((v - min) / range) * innerH;
+		return { x, y };
+	});
+}
+
+function smoothLinePath(pts: Pt[]): string {
+	if (pts.length === 0) return '';
+	if (pts.length === 1) {
+		return `M ${pts[0].x} ${pts[0].y} L ${pts[0].x + 0.01} ${pts[0].y}`;
+	}
+	let d = `M ${pts[0].x} ${pts[0].y}`;
+	for (let i = 0; i < pts.length - 1; i++) {
+		const p0 = pts[Math.max(0, i - 1)];
+		const p1 = pts[i];
+		const p2 = pts[i + 1];
+		const p3 = pts[Math.min(pts.length - 1, i + 2)];
+		const c1x = p1.x + (p2.x - p0.x) / 6;
+		const c1y = p1.y + (p2.y - p0.y) / 6;
+		const c2x = p2.x - (p3.x - p1.x) / 6;
+		const c2y = p2.y - (p3.y - p1.y) / 6;
+		d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+	}
+	return d;
+}
+
+function areaPath(lineD: string, pts: Pt[]): string {
+	if (pts.length === 0) return '';
+	const last = pts[pts.length - 1];
+	const first = pts[0];
+	const yBase = variant === 'expanded' ? height : height;
+	return `${lineD} L ${last.x.toFixed(2)} ${yBase} L ${first.x.toFixed(2)} ${yBase} Z`;
+}
+
+const vals = points.map((p) => p.value);
+const pts = toPoints(vals);
+const linePath = smoothLinePath(pts);
+const fillPath = pts.length >= 1 ? areaPath(linePath, pts) : '';
+const gradId = `spark-fill-${uid}`;
+---
+
+{
+	points.length >= 2 && linePath ? (
+		<svg
+			class:list={[
+				'sparkline__svg',
+				variant === 'compact' && 'sparkline__svg--compact',
+			]}
+			viewBox={`0 0 ${width} ${height}`}
+			width={width}
+			height={height}
+			preserveAspectRatio="none"
+			role="img"
+			aria-label={`${label} trend over the last 24 hours`}
+		>
+			<title>{`${label} trend (${unit})`}</title>
+			<defs>
+				<linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+					<stop
+						offset="0%"
+						style={`stop-color: ${fillStopA}; stop-opacity: 1`}
+					/>
+					<stop
+						offset="100%"
+						style={`stop-color: ${fillStopB}; stop-opacity: 1`}
+					/>
+				</linearGradient>
+			</defs>
+			{showAxis && variant === 'expanded' && (
+				<>
+					<line
+						x1="0"
+						y1="20"
+						x2={width}
+						y2="20"
+						stroke="var(--chart-grid)"
+						stroke-width="0.5"
+					/>
+					<line
+						x1="0"
+						y1="40"
+						x2={width}
+						y2="40"
+						stroke="var(--chart-grid)"
+						stroke-width="0.5"
+					/>
+					<line
+						x1="0"
+						y1="60"
+						x2={width}
+						y2="60"
+						stroke="var(--chart-grid)"
+						stroke-width="0.5"
+					/>
+					<g
+						font-family="var(--font-mono), monospace"
+						font-size="8"
+						fill="var(--chart-axis)"
+					>
+						<text x="0" y="76">
+							00:00
+						</text>
+						<text x="100" y="76">
+							06:00
+						</text>
+						<text x="200" y="76">
+							12:00
+						</text>
+						<text x="300" y="76">
+							18:00
+						</text>
+						<text x="372" y="76">
+							Now
+						</text>
+					</g>
+				</>
+			)}
+			{fillPath && <path d={fillPath} fill={`url(#${gradId})`} />}
+			<path
+				d={linePath}
+				fill="none"
+				stroke={strokeVar}
+				stroke-width="1.5"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			/>
+			{pts.length >= 2 && (
+				<circle
+					cx={pts[pts.length - 1].x}
+					cy={pts[pts.length - 1].y}
+					r="3"
+					fill={strokeVar}
+				/>
+			)}
+		</svg>
+	) : points.length === 1 && linePath ? (
+		<svg
+			class:list={[
+				'sparkline__svg',
+				variant === 'compact' && 'sparkline__svg--compact',
+			]}
+			viewBox={`0 0 ${width} ${height}`}
+			width={width}
+			height={height}
+			preserveAspectRatio="none"
+			role="img"
+			aria-label={`${label} trend over the last 24 hours`}
+		>
+			<title>{`${label} trend (${unit})`}</title>
+			<defs>
+				<linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+					<stop
+						offset="0%"
+						style={`stop-color: ${fillStopA}; stop-opacity: 1`}
+					/>
+					<stop
+						offset="100%"
+						style={`stop-color: ${fillStopB}; stop-opacity: 1`}
+					/>
+				</linearGradient>
+			</defs>
+			{fillPath && <path d={fillPath} fill={`url(#${gradId})`} />}
+			<path
+				d={linePath}
+				fill="none"
+				stroke={strokeVar}
+				stroke-width="1.5"
+				stroke-linecap="round"
+			/>
+		</svg>
+	) : (
+		<p class="sparkline__empty">No history yet</p>
+	)
+}

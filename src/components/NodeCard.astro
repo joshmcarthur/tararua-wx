@@ -1,0 +1,93 @@
+---
+import type { HistoryPoint, SensorReading } from '../lib/ha-types';
+import type { WeatherNode } from '../nodes.config';
+import Sparkline from './Sparkline.astro';
+
+interface Props {
+	node: WeatherNode;
+	temp: SensorReading;
+	humidity: SensorReading;
+	pressure: SensorReading;
+	wind: SensorReading;
+	tempHistory: HistoryPoint[];
+	pressureHistory: HistoryPoint[];
+}
+
+const { node, temp, humidity, pressure, wind, tempHistory, pressureHistory } =
+	Astro.props;
+
+function fmt(v: number, digits = 1): string {
+	return v.toFixed(digits);
+}
+
+const windDisplay =
+	Number.isFinite(wind.value) && wind.value >= 0
+		? `${fmt(wind.value, 0)}${wind.unit ? ` ${wind.unit}` : ''}`
+		: `—${wind.unit ? ` ${wind.unit}` : ''}`;
+---
+
+<a class="ov-card-link" href={`/${node.id}/`}>
+	<article class="ov-card">
+		<div class="ov-card__sky">
+			<div
+				class="ov-card__sky-layer ov-card__sky-layer--light"
+				style={`background: ${node.skyGradient.light}`}
+			/>
+			<div
+				class="ov-card__sky-layer ov-card__sky-layer--dark"
+				style={`background: ${node.skyGradient.dark}`}
+			/>
+			<div class="ov-card__info">
+				<div class="ov-card__name">{node.name}</div>
+				<div class="ov-card__elev">{node.elevation}m</div>
+			</div>
+			<svg
+				class="ov-card__ridge"
+				viewBox="0 0 500 50"
+				preserveAspectRatio="none"
+				width="100%"
+				height="50"
+				aria-hidden="true"
+			>
+				<path d={node.ridgePath} fill="var(--bg)" />
+			</svg>
+		</div>
+		<div class="ov-card__data">
+			<div>
+				<div class="ov-card__temp">
+					{fmt(temp.value)}{temp.unit && <span class="ov-card__temp-unit">{temp.unit}</span>}
+				</div>
+			</div>
+			<div class="ov-card__secondary">
+				<div class="ov-card__metric">
+					<span class="ov-card__metric-label">Humidity</span>
+					<span class="ov-card__metric-value">
+						{fmt(humidity.value, 0)}
+						{humidity.unit}
+					</span>
+				</div>
+				<div class="ov-card__metric">
+					<span class="ov-card__metric-label">Pressure</span>
+					<span class="ov-card__metric-value">
+						{fmt(pressure.value, 1)}
+						{pressure.unit ? ` ${pressure.unit}` : ''}
+					</span>
+				</div>
+				<div class="ov-card__metric">
+					<span class="ov-card__metric-label">Wind</span>
+					<span class="ov-card__metric-value">{windDisplay}</span>
+				</div>
+				<div class="ov-card__spark">
+					<Sparkline
+						label="Temperature"
+						unit={temp.unit}
+						points={tempHistory}
+						variant="compact"
+						uid={`${node.id}-temp`}
+						chartKind="overview"
+					/>
+				</div>
+			</div>
+		</div>
+	</article>
+</a>

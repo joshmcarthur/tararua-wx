@@ -1,0 +1,78 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { nodes } from '../nodes.config';
+import { getCurrentState, getHistory } from '../lib/hass';
+import NodeCard from '../components/NodeCard.astro';
+
+const siteBuiltAt = new Date();
+
+const nodePayloads = await Promise.all(
+	nodes.map(async (node) => {
+		const [temp, humidity, pressure, wind] = await Promise.all([
+			getCurrentState(node.entities.temperature),
+			getCurrentState(node.entities.humidity),
+			getCurrentState(node.entities.pressure),
+			getCurrentState(node.entities.windSpeed),
+		]);
+		const [tempHistory, pressureHistory] = await Promise.all([
+			getHistory(node.entities.temperature, 24),
+			getHistory(node.entities.pressure, 24),
+		]);
+		return {
+			node,
+			temp,
+			humidity,
+			pressure,
+			wind,
+			tempHistory,
+			pressureHistory,
+		};
+	}),
+);
+---
+
+<Layout title="TaraWx — Tararua Range conditions">
+	<div class="site-shell">
+		<header class="ov-header">
+			<div>
+				<div class="ov-header__brand">TaraWx</div>
+				<p class="ov-header__sub">Tararua Range — mesh sensor conditions</p>
+			</div>
+			<time class="ov-header__time" datetime={siteBuiltAt.toISOString()}>
+				{
+					siteBuiltAt.toLocaleString('en-NZ', {
+						timeZone: 'Pacific/Auckland',
+						day: 'numeric',
+						month: 'short',
+						year: 'numeric',
+						hour: '2-digit',
+						minute: '2-digit',
+					})
+				}{' '}
+				(NZ)
+			</time>
+		</header>
+
+		<main class="node-grid">
+			{
+				nodePayloads.map((p) => (
+					<NodeCard
+						node={p.node}
+						temp={p.temp}
+						humidity={p.humidity}
+						pressure={p.pressure}
+						wind={p.wind}
+						tempHistory={p.tempHistory}
+						pressureHistory={p.pressureHistory}
+					/>
+				))
+			}
+		</main>
+
+		<footer class="site__footer">
+			<p>
+				Data from observed sensor stations in the Tararua Range — not a forecast.
+			</p>
+		</footer>
+	</div>
+</Layout>

@@ -1,0 +1,182 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { nodes } from '../nodes.config';
+import type { WeatherNode } from '../nodes.config';
+import { getCurrentState, getHistory } from '../lib/hass';
+import RidgeHero from '../components/RidgeHero.astro';
+import Sparkline from '../components/Sparkline.astro';
+
+export function getStaticPaths() {
+	return nodes.map((node) => ({
+		params: { id: node.id },
+		props: { node },
+	}));
+}
+
+interface Props {
+	node: WeatherNode;
+}
+
+const { node } = Astro.props;
+
+const [temp, humidity, pressure, wind] = await Promise.all([
+	getCurrentState(node.entities.temperature),
+	getCurrentState(node.entities.humidity),
+	getCurrentState(node.entities.pressure),
+	getCurrentState(node.entities.windSpeed),
+]);
+const [tempHistory, pressureHistory] = await Promise.all([
+	getHistory(node.entities.temperature, 24),
+	getHistory(node.entities.pressure, 24),
+]);
+
+function fmt(v: number, digits = 1): string {
+	return v.toFixed(digits);
+}
+
+const tempVals = tempHistory.map((p) => p.value);
+let tMin = temp.value;
+let tMax = temp.value;
+if (tempVals.length >= 1) {
+	tMin = Math.min(...tempVals, temp.value);
+	tMax = Math.max(...tempVals, temp.value);
+}
+const tSpan = tMax - tMin || 1;
+const rangeBarLeft = Math.max(
+	0,
+	Math.min(70, ((temp.value - tMin) / tSpan) * 70),
+);
+const rangeBarWidth = Math.max(15, Math.min(100, (tSpan / 15) * 100));
+
+const pressVals = pressureHistory.map((p) => p.value);
+let pMin = pressure.value;
+let pMax = pressure.value;
+if (pressVals.length >= 1) {
+	pMin = Math.min(...pressVals, pressure.value);
+	pMax = Math.max(...pressVals, pressure.value);
+}
+
+const humidityBar = Math.min(100, Math.max(0, humidity.value));
+const pressureBar = Math.min(
+	100,
+	Math.max(0, ((pressure.value - 960) / (1040 - 960)) * 100),
+);
+const windBar = Math.min(100, Math.max(0, wind.value));
+
+const [lat, lon] = node.coordinates;
+const mapHref = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}&zoom=13`;
+---
+
+<Layout title={`${node.name} — TaraWx`}>
+	<RidgeHero node={node} temp={temp} />
+
+	<div class="site-shell">
+		<div class="dt-readings">
+			<div class="dt-reading">
+				<div class="dt-reading__label">Humidity</div>
+				<div class="dt-reading__value">
+					{fmt(humidity.value, 0)}<span class="dt-reading__unit">%</span>
+				</div>
+				<div class="dt-reading__bar">
+					<div
+						class="dt-reading__bar-fill"
+						style={`width: ${humidityBar}%; background: var(--reading-bar-humidity-bg); opacity: var(--reading-bar-humidity-opacity)`}
+					/>
+				</div>
+			</div>
+			<div class="dt-reading">
+				<div class="dt-reading__label">Pressure</div>
+				<div class="dt-reading__value">
+					{fmt(pressure.value, 1)}<span class="dt-reading__unit">hPa</span>
+				</div>
+				<div class="dt-reading__bar">
+					<div
+						class="dt-reading__bar-fill"
+						style={`width: ${pressureBar}%; background: var(--accent); opacity: var(--reading-bar-accent-opacity)`}
+					/>
+				</div>
+			</div>
+			<div class="dt-reading">
+				<div class="dt-reading__label">Wind</div>
+				<div class="dt-reading__value">
+					{fmt(wind.value, 0)}<span class="dt-reading__unit">km/h</span>
+				</div>
+				<div class="dt-reading__bar">
+					<div
+						class="dt-reading__bar-fill"
+						style={`width: ${windBar}%; background: var(--accent); opacity: var(--reading-bar-accent-opacity)`}
+					/>
+				</div>
+			</div>
+			<div class="dt-reading">
+				<div class="dt-reading__label">24h range</div>
+				<div class="dt-reading__value">
+					{fmt(tMin, 1)}–{fmt(tMax, 1)}<span class="dt-reading__unit">°C</span>
+				</div>
+				<div class="dt-reading__bar">
+					<div
+						class="dt-reading__bar-fill"
+						style={`width: ${rangeBarWidth}%; left: ${rangeBarLeft}%; background: var(--reading-bar-range)`}
+					/>
+				</div>
+			</div>
+		</div>
+
+		<div class="dt-charts">
+			<div class="dt-charts__row">
+				<div class="dt-chart-block">
+					<div class="dt-chart-block__header">
+						<span class="dt-chart-block__label">Temperature — 24h</span>
+						<span class="dt-chart-block__range">
+							{fmt(tMin, 1)} – {fmt(tMax, 1)} {temp.unit}
+						</span>
+					</div>
+					<Sparkline
+						label="Temperature"
+						unit={temp.unit}
+						points={tempHistory}
+						variant="expanded"
+						uid={`${node.id}-detail-temp`}
+						showAxis={true}
+						chartKind="detail-temp"
+					/>
+				</div>
+				<div class="dt-chart-block">
+					<div class="dt-chart-block__header">
+						<span class="dt-chart-block__label">Pressure — 24h</span>
+						<span class="dt-chart-block__range">
+							{fmt(pMin, 1)} – {fmt(pMax, 1)} {pressure.unit}
+						</span>
+					</div>
+					<Sparkline
+						label="Pressure"
+						unit={pressure.unit}
+						points={pressureHistory}
+						variant="expanded"
+						uid={`${node.id}-detail-pressure`}
+						showAxis={true}
+						chartKind="detail-pressure"
+					/>
+				</div>
+			</div>
+		</div>
+
+		<p class="detail-linz">
+			<a href={mapHref} rel="noopener noreferrer" target="_blank">
+				View location on map (OpenStreetMap)
+			</a>
+			{' · '}
+			<span>
+				LINZ Topo50: {lat.toFixed(3)}°S, {lon.toFixed(3)}°E
+			</span>
+		</p>
+
+		<footer class="site__footer">
+			<p>
+				<a href="/">← All locations</a>
+				{' · '}
+				Data from observed sensor stations in the Tararua Range.
+			</p>
+		</footer>
+	</div>
+</Layout>

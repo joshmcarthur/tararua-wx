@@ -1,0 +1,94 @@
+---
+import type { SensorReading } from '../lib/ha-types';
+import type { WeatherNode } from '../nodes.config';
+
+interface Props {
+	node: WeatherNode;
+	temp: SensorReading;
+}
+
+const { node, temp } = Astro.props;
+
+const parts = node.name.trim().split(/\s+/);
+const outlineWord = parts.length > 1 ? parts[parts.length - 1] : '';
+const solidName =
+	parts.length > 1 ? parts.slice(0, -1).join(' ') : node.name;
+
+const [lat, lon] = node.coordinates;
+const latStr = lat < 0 ? `${Math.abs(lat).toFixed(2)}°S` : `${lat.toFixed(2)}°N`;
+const lonStr = lon < 0 ? `${Math.abs(lon).toFixed(2)}°W` : `${lon.toFixed(2)}°E`;
+
+function fmtTemp(v: number, digits = 1): string {
+	return v.toFixed(digits);
+}
+---
+
+<div class="dt-hero">
+	<div class="dt-hero__sky">
+		<div
+			class="dt-hero__sky-layer dt-hero__sky-layer--light"
+			style={`background: ${node.heroSkyGradient.light}`}
+		/>
+		<div
+			class="dt-hero__sky-layer dt-hero__sky-layer--dark"
+			style={`background: ${node.heroSkyGradient.dark}`}
+		/>
+		<svg
+			class="dt-hero__stars"
+			viewBox="0 0 900 280"
+			preserveAspectRatio="xMidYMid slice"
+			aria-hidden="true"
+		>
+			<circle cx="120" cy="40" r="1" fill="#fff" opacity="0.5" />
+			<circle cx="340" cy="65" r="0.8" fill="#fff" opacity="0.3" />
+			<circle cx="520" cy="30" r="1.2" fill="#fff" opacity="0.4" />
+			<circle cx="680" cy="55" r="0.7" fill="#fff" opacity="0.25" />
+			<circle cx="800" cy="35" r="1" fill="#fff" opacity="0.4" />
+			<circle cx="450" cy="45" r="0.9" fill="#fff" opacity="0.35" />
+		</svg>
+		<svg
+			class="dt-hero__mountains"
+			viewBox="0 0 900 120"
+			preserveAspectRatio="none"
+			aria-hidden="true"
+		>
+			<path
+				class="dt-hero__mountain-far"
+				d="M0,80 Q60,50 120,60 Q180,70 240,40 Q300,10 360,30 Q420,50 480,25 Q540,0 600,20 Q660,40 720,15 Q780,0 840,30 L900,20 L900,120 L0,120 Z"
+			/>
+			<path
+				class="dt-hero__mountain-near"
+				d="M0,90 Q80,65 160,75 Q240,85 320,55 Q400,30 480,50 Q560,70 640,45 Q720,20 800,50 L900,40 L900,120 L0,120 Z"
+			/>
+		</svg>
+	</div>
+	<div class="dt-hero__content">
+		<div class="dt-hero__nav">
+			<a class="dt-hero__back" href="/">← All locations</a>
+			<div class="dt-hero__brand">TaraWx</div>
+		</div>
+		<div class="dt-hero__bottom">
+			<div>
+				<div class="dt-hero__name">
+					{outlineWord ? (
+						<>
+							{solidName}{' '}
+							<span class="dt-hero__name-outline">{outlineWord}</span>
+						</>
+					) : (
+						node.name
+					)}
+				</div>
+				<div class="dt-hero__meta">
+					▲ {node.elevation}m · Tararua Range · {latStr}, {lonStr}
+				</div>
+			</div>
+			<div class="dt-hero__temp-block">
+				<div class="dt-hero__temp">
+					{fmtTemp(temp.value)}<span class="dt-hero__temp-unit">{temp.unit}</span>
+				</div>
+				<div class="dt-hero__temp-label">Current temperature</div>
+			</div>
+		</div>
+	</div>
+</div>

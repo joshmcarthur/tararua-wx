@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaraWx — Design Exploration v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Oswald:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=Azeret+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-family: 'Instrument Sans', sans-serif; scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+  body { background: #0a0a0a; color: #e8e4de; }
+
+  /* NAV */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(10,10,10,0.88); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .nav__brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: #e8e4de; }
+  .nav__links { display: flex; gap: 0.25rem; list-style: none; }
+  .nav__links a {
+    display: block; padding: 0.4rem 0.85rem;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    color: #666; text-decoration: none; border-radius: 6px; transition: all 0.3s var(--ease-out);
+  }
+  .nav__links a:hover { color: #e8e4de; background: rgba(255,255,255,0.06); }
+
+  /* SECTION HEAD */
+  .section-head { padding: 5rem 2.5rem 2.5rem; max-width: 52rem; margin: 0 auto; }
+  .section-head:first-of-type { padding-top: 6rem; }
+  .section-head__eyebrow { font-family: 'Azeret Mono', monospace; font-size: 0.65rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: #c17f2a; margin-bottom: 0.75rem; }
+  .section-head__title { font-family: 'Syne', sans-serif; font-size: clamp(1.75rem, 4vw, 2.75rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; color: #f0ece4; margin-bottom: 0.75rem; }
+  .section-head__desc { font-size: 0.92rem; line-height: 1.6; color: #777; max-width: 40rem; }
+
+  /* MOCKUP FRAME */
+  .mockup-wrap { padding: 0 2.5rem; max-width: 60rem; margin: 0 auto; }
+  .mockup-frame {
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04);
+  }
+  .mockup-label {
+    padding: 0.75rem 0 0;
+    font-family: 'Azeret Mono', monospace; font-size: 0.58rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase; color: #444;
+  }
+  .spacer { height: 2rem; }
+
+  /* ====================================================================
+     SHARED COMPONENT PATTERNS
+     ==================================================================== */
+
+  /* --- Overview shared --- */
+  .ov-header {
+    padding: 2rem 2.5rem 1.5rem;
+    display: flex; justify-content: space-between; align-items: flex-end;
+  }
+  .ov-header__brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; letter-spacing: -0.02em; }
+  .ov-header__sub { font-size: 0.78rem; margin-top: 0.2rem; }
+  .ov-header__time { font-family: 'Azeret Mono', monospace; font-size: 0.65rem; letter-spacing: 0.04em; }
+
+  .ov-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; }
+
+  .ov-card { padding: 0; position: relative; overflow: hidden; cursor: pointer; transition: background 0.3s ease; }
+  .ov-card__sky { height: 140px; position: relative; overflow: hidden; }
+  .ov-card__ridge { position: absolute; bottom: 0; left: 0; right: 0; }
+  .ov-card__info { position: absolute; bottom: 12px; left: 16px; z-index: 2; }
+  .ov-card__name { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 1.1rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .ov-card__elev { font-family: 'Azeret Mono', monospace; font-size: 0.62rem; font-weight: 500; margin-top: 0.15rem; }
+
+  .ov-card__data { padding: 1.25rem 1.25rem 1.5rem; display: flex; align-items: flex-end; gap: 1rem; }
+  .ov-card__temp { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 3rem; line-height: 0.85; letter-spacing: -0.02em; }
+  .ov-card__temp-unit { font-weight: 300; font-size: 1.1rem; margin-left: 0.1rem; }
+  .ov-card__secondary { flex: 1; display: flex; flex-direction: column; gap: 0.35rem; padding-bottom: 0.3rem; }
+  .ov-card__metric { display: flex; justify-content: space-between; align-items: baseline; }
+  .ov-card__metric-label { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+  .ov-card__metric-value { font-family: 'Azeret Mono', monospace; font-size: 0.72rem; font-weight: 500; }
+  .ov-card__spark { margin-top: 0.5rem; padding-top: 0.65rem; }
+
+  /* --- Detail shared --- */
+  .dt-hero { position: relative; height: 280px; overflow: hidden; }
+  .dt-hero__content { position: relative; z-index: 2; padding: 2rem 2.5rem; display: flex; flex-direction: column; height: 100%; }
+  .dt-hero__nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: auto; }
+  .dt-hero__back { font-family: 'Azeret Mono', monospace; font-size: 0.65rem; text-decoration: none; letter-spacing: 0.06em; }
+  .dt-hero__brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .dt-hero__bottom { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 0.5rem; }
+  .dt-hero__name { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 3.5rem; line-height: 0.9; text-transform: uppercase; }
+  .dt-hero__name-outline { -webkit-text-stroke: 1.2px; color: transparent; }
+  .dt-hero__meta { font-family: 'Azeret Mono', monospace; font-size: 0.68rem; font-weight: 500; margin-top: 0.4rem; letter-spacing: 0.06em; }
+  .dt-hero__temp { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 6rem; line-height: 0.8; letter-spacing: -0.02em; }
+  .dt-hero__temp-label { font-family: 'Azeret Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.35rem; }
+
+  .dt-readings { display: flex; }
+  .dt-reading { flex: 1; padding: 1.25rem 1.5rem; text-align: center; }
+  .dt-reading__label { font-size: 0.58rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .dt-reading__value { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 1.8rem; line-height: 1; }
+  .dt-reading__unit { font-size: 0.68rem; font-weight: 400; margin-left: 0.1rem; }
+  .dt-reading__bar { margin-top: 0.6rem; height: 3px; border-radius: 2px; position: relative; overflow: hidden; }
+  .dt-reading__bar-fill { position: absolute; top: 0; left: 0; bottom: 0; border-radius: 2px; }
+
+  .dt-charts { padding: 1.5rem 2rem 2rem; }
+  .dt-charts__row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .dt-chart-block__header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.75rem; }
+  .dt-chart-block__label { font-family: 'Azeret Mono', monospace; font-size: 0.58rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+  .dt-chart-block__range { font-family: 'Azeret Mono', monospace; font-size: 0.58rem; }
+
+  /* ====================================================================
+     DARK THEME COLORS
+     ==================================================================== */
+  .dark { background: #0c0f12; color: #e8e4de; }
+  .dark .ov-header { border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .dark .ov-header__brand { color: #f4f1ea; }
+  .dark .ov-header__sub { color: #555; }
+  .dark .ov-header__time { color: #444; }
+  .dark .ov-cards { background: rgba(255,255,255,0.04); }
+  .dark .ov-card { background: #0c0f12; }
+  .dark .ov-card:hover { background: #0f1318; }
+  .dark .ov-card__name { color: rgba(255,255,255,0.7); }
+  .dark .ov-card__elev { color: rgba(255,255,255,0.3); }
+  .dark .ov-card__temp { color: #fff; }
+  .dark .ov-card__temp-unit { color: rgba(255,255,255,0.3); }
+  .dark .ov-card__metric-label { color: rgba(255,255,255,0.25); }
+  .dark .ov-card__metric-value { color: rgba(255,255,255,0.6); }
+  .dark .ov-card__spark { border-top: 1px solid rgba(255,255,255,0.04); }
+
+  .dark .dt-hero__back { color: rgba(255,255,255,0.4); }
+  .dark .dt-hero__brand { color: rgba(255,255,255,0.5); }
+  .dark .dt-hero__name { color: #fff; }
+  .dark .dt-hero__name-outline { -webkit-text-stroke-color: rgba(255,255,255,0.3); }
+  .dark .dt-hero__meta { color: #c17f2a; }
+  .dark .dt-hero__temp { color: #fff; }
+  .dark .dt-hero__temp-label { color: rgba(255,255,255,0.3); }
+  .dark .dt-readings { border-top: 1px solid rgba(255,255,255,0.06); }
+  .dark .dt-reading { border-right: 1px solid rgba(255,255,255,0.06); }
+  .dark .dt-reading:last-child { border-right: none; }
+  .dark .dt-reading__label { color: rgba(255,255,255,0.25); }
+  .dark .dt-reading__value { color: #fff; }
+  .dark .dt-reading__unit { color: rgba(255,255,255,0.25); }
+  .dark .dt-reading__bar { background: rgba(255,255,255,0.06); }
+  .dark .dt-chart-block__label { color: rgba(255,255,255,0.25); }
+  .dark .dt-chart-block__range { color: rgba(255,255,255,0.15); }
+
+  /* ====================================================================
+     LIGHT THEME COLORS
+     ==================================================================== */
+  .light { background: #f4f1ea; color: #1c2419; }
+  .light .ov-header { border-bottom: 1px solid #d4cfc3; }
+  .light .ov-header__brand { color: #1c2419; }
+  .light .ov-header__sub { color: #888; }
+  .light .ov-header__time { color: #aaa; }
+  .light .ov-cards { background: #d4cfc3; }
+  .light .ov-card { background: #f4f1ea; }
+  .light .ov-card:hover { background: #efe9df; }
+  .light .ov-card__name { color: #1c2419; text-shadow: none; }
+  .light .ov-card__elev { color: #2a3828; text-shadow: none; }
+  .light .ov-card__temp { color: #1c2419; }
+  .light .ov-card__temp-unit { color: #b8b0a0; }
+  .light .ov-card__metric-label { color: #aaa; }
+  .light .ov-card__metric-value { color: #555; }
+  .light .ov-card__spark { border-top: 1px solid #e0dbd0; }
+
+  .light .dt-hero__back { color: #1c2419; }
+  .light .dt-hero__brand { color: #1c2419; }
+  .light .dt-hero__name { color: #1c2419; }
+  .light .dt-hero__name-outline { -webkit-text-stroke-color: #1c2419; color: transparent; }
+  .light .dt-hero__meta { color: #2a3828; }
+  .light .dt-hero__temp { color: #1c2419; }
+  .light .dt-hero__temp-label { color: #5c6658; }
+  .light .dt-readings { border-top: 1px solid #d4cfc3; }
+  .light .dt-reading { border-right: 1px solid #d4cfc3; }
+  .light .dt-reading:last-child { border-right: none; }
+  .light .dt-reading__label { color: #aaa; }
+  .light .dt-reading__value { color: #1c2419; }
+  .light .dt-reading__unit { color: #b8b0a0; }
+  .light .dt-reading__bar { background: #e4dfd5; }
+  .light .dt-chart-block__label { color: #aaa; }
+  .light .dt-chart-block__range { color: #ccc; }
+  .light .dt-charts { border-top: 1px solid #e4dfd5; }
+
+  /* Sky variants — shared between dark and light (the sky itself is always "dark" for contrast) */
+  .sky--kime { background: linear-gradient(180deg, #0c1220 0%, #1a2540 40%, #2d3f5e 70%, #1a1e2e 100%); }
+  .sky--alpha { background: linear-gradient(180deg, #1a1510 0%, #2a2018 40%, #3d3020 65%, #1a1510 100%); }
+  .sky--powell { background: linear-gradient(180deg, #0f1a14 0%, #1a3028 40%, #2a4a3d 70%, #0f1a14 100%); }
+  .sky--dundas { background: linear-gradient(180deg, #12101a 0%, #22203a 40%, #353058 70%, #12101a 100%); }
+
+  /* Light-theme skies: slightly lighter, more dawn-like */
+  .light .sky--kime { background: linear-gradient(180deg, #7898b8 0%, #96b0c8 30%, #b0c4d4 60%, #c8d4de 85%, #dce2e8 100%); }
+  .light .sky--alpha { background: linear-gradient(180deg, #b89868 0%, #c8a878 30%, #d8c098 60%, #e4d4b4 85%, #eee0c8 100%); }
+  .light .sky--powell { background: linear-gradient(180deg, #78a888 0%, #90b898 30%, #a8c8b0 60%, #c0d8c4 85%, #d8e8d8 100%); }
+  .light .sky--dundas { background: linear-gradient(180deg, #8878a8 0%, #a098c0 30%, #b4b0cc 60%, #c8c4d8 85%, #dcd8e4 100%); }
+
+  /* Detail sky for light mode — brighter dawn */
+  .light .dt-hero__sky { background: linear-gradient(180deg, #7898b8 0%, #90aac4 30%, #aabcd0 55%, #c0ccda 75%, #d8e0e6 100%); }
+
+  /* NOTES */
+  .notes { padding: 5rem 2.5rem; max-width: 52rem; margin: 0 auto; }
+  .notes__title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.75rem; color: #e8e4de; margin-bottom: 1.75rem; }
+  .notes__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .note-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 1.25rem; }
+  .note-card__title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.88rem; color: #e8e4de; margin-bottom: 0.6rem; }
+  .note-card__body { font-size: 0.8rem; line-height: 1.6; color: #666; }
+  .note-card--full { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav__brand">TaraWx Design v3</div>
+  <ul class="nav__links">
+    <li><a href="#dark-overview">Dark Overview</a></li>
+    <li><a href="#dark-detail">Dark Detail</a></li>
+    <li><a href="#light-overview">Light Overview</a></li>
+    <li><a href="#light-detail">Light Detail</a></li>
+    <li><a href="#notes">Notes</a></li>
+  </ul>
+</nav>
+
+<!-- ================================================================
+     DARK OVERVIEW
+     ================================================================ -->
+<div id="dark-overview">
+  <div class="section-head" style="padding-top:6rem">
+    <p class="section-head__eyebrow">Dark — Overview</p>
+    <h2 class="section-head__title">Multi-node dashboard</h2>
+    <p class="section-head__desc">Each location card has its own twilight sky gradient and ridgeline silhouette. Giant temperature, compact secondary metrics, 24h sparkline.</p>
+  </div>
+  <div class="mockup-wrap">
+    <div class="mockup-frame">
+      <div class="dark">
+        <div class="ov-header">
+          <div><div class="ov-header__brand">TaraWx</div><div class="ov-header__sub">Tararua Range — mesh sensor conditions</div></div>
+          <div class="ov-header__time">29 Mar 2026 · 21:58 NZDT</div>
+        </div>
+        <div class="ov-cards">
+          <!-- Kime -->
+          <div class="ov-card">
+            <div class="ov-card__sky sky--kime">
+              <div class="ov-card__info"><div class="ov-card__name">Kime Hut</div><div class="ov-card__elev">1427m</div></div>
+              <svg class="ov-card__ridge" viewBox="0 0 500 50" preserveAspectRatio="none" width="100%" height="50"><path d="M0,30 Q40,15 80,20 Q120,25 160,12 Q200,0 240,8 Q280,16 320,10 Q360,4 400,15 Q440,26 480,18 L500,22 L500,50 L0,50 Z" fill="#0c0f12"/></svg>
+            </div>
+            <div class="ov-card__data">
+              <div><div class="ov-card__temp">7.8<span class="ov-card__temp-unit">°</span></div></div>
+              <div class="ov-card__secondary">
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Humidity</span><span class="ov-card__metric-value">94%</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Pressure</span><span class="ov-card__metric-value">993.2 hPa</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Wind</span><span class="ov-card__metric-value">38 km/h</span></div>
+                <div class="ov-card__spark"><svg width="100%" height="28" viewBox="0 0 300 28" preserveAspectRatio="none"><defs><linearGradient id="ds1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c17f2a" stop-opacity="0.2"/><stop offset="100%" stop-color="#c17f2a" stop-opacity="0"/></linearGradient></defs><path d="M0,10 C30,8 60,5 90,4 C120,3 150,5 180,10 C210,15 240,19 270,20 L300,22 L300,28 L0,28 Z" fill="url(#ds1)"/><path d="M0,10 C30,8 60,5 90,4 C120,3 150,5 180,10 C210,15 240,19 270,20 L300,22" fill="none" stroke="#c17f2a" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+              </div>
+            </div>
+          </div>
+          <!-- Alpha -->
+          <div class="ov-card">
+            <div class="ov-card__sky sky--alpha">
+              <div class="ov-card__info"><div class="ov-card__name">Alpha Hut</div><div class="ov-card__elev">1360m</div></div>
+              <svg class="ov-card__ridge" viewBox="0 0 500 50" preserveAspectRatio="none" width="100%" height="50"><path d="M0,22 Q60,10 120,18 Q180,26 240,14 Q300,2 360,12 Q420,22 480,16 L500,20 L500,50 L0,50 Z" fill="#0c0f12"/></svg>
+            </div>
+            <div class="ov-card__data">
+              <div><div class="ov-card__temp">5.2<span class="ov-card__temp-unit">°</span></div></div>
+              <div class="ov-card__secondary">
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Humidity</span><span class="ov-card__metric-value">88%</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Pressure</span><span class="ov-card__metric-value">996.1 hPa</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Wind</span><span class="ov-card__metric-value">22 km/h</span></div>
+                <div class="ov-card__spark"><svg width="100%" height="28" viewBox="0 0 300 28" preserveAspectRatio="none"><defs><linearGradient id="ds2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c17f2a" stop-opacity="0.2"/><stop offset="100%" stop-color="#c17f2a" stop-opacity="0"/></linearGradient></defs><path d="M0,8 C40,6 80,4 120,6 C160,8 200,14 240,18 L300,20 L300,28 L0,28 Z" fill="url(#ds2)"/><path d="M0,8 C40,6 80,4 120,6 C160,8 200,14 240,18 L300,20" fill="none" stroke="#c17f2a" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+              </div>
+            </div>
+          </div>
+          <!-- Powell -->
+          <div class="ov-card">
+            <div class="ov-card__sky sky--powell">
+              <div class="ov-card__info"><div class="ov-card__name">Powell Hut</div><div class="ov-card__elev">1100m</div></div>
+              <svg class="ov-card__ridge" viewBox="0 0 500 50" preserveAspectRatio="none" width="100%" height="50"><path d="M0,28 Q50,18 100,22 Q150,26 200,16 Q250,6 300,14 Q350,22 400,12 Q450,6 500,18 L500,50 L0,50 Z" fill="#0c0f12"/></svg>
+            </div>
+            <div class="ov-card__data">
+              <div><div class="ov-card__temp">9.4<span class="ov-card__temp-unit">°</span></div></div>
+              <div class="ov-card__secondary">
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Humidity</span><span class="ov-card__metric-value">91%</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Pressure</span><span class="ov-card__metric-value">1001.4 hPa</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Wind</span><span class="ov-card__metric-value">— km/h</span></div>
+                <div class="ov-card__spark"><svg width="100%" height="28" viewBox="0 0 300 28" preserveAspectRatio="none"><defs><linearGradient id="ds3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6b7f6a" stop-opacity="0.2"/><stop offset="100%" stop-color="#6b7f6a" stop-opacity="0"/></linearGradient></defs><path d="M0,14 C50,12 100,10 150,8 C200,6 250,10 300,14 L300,28 L0,28 Z" fill="url(#ds3)"/><path d="M0,14 C50,12 100,10 150,8 C200,6 250,10 300,14" fill="none" stroke="#6b7f6a" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+              </div>
+            </div>
+          </div>
+          <!-- Dundas -->
+          <div class="ov-card">
+            <div class="ov-card__sky sky--dundas">
+              <div class="ov-card__info"><div class="ov-card__name">Dundas Hut</div><div class="ov-card__elev">980m</div></div>
+              <svg class="ov-card__ridge" viewBox="0 0 500 50" preserveAspectRatio="none" width="100%" height="50"><path d="M0,20 Q70,8 140,16 Q210,24 280,10 Q350,0 420,14 Q460,22 500,18 L500,50 L0,50 Z" fill="#0c0f12"/></svg>
+            </div>
+            <div class="ov-card__data">
+              <div><div class="ov-card__temp">11.1<span class="ov-card__temp-unit">°</span></div></div>
+              <div class="ov-card__secondary">
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Humidity</span><span class="ov-card__metric-value">85%</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Pressure</span><span class="ov-card__metric-value">1004.8 hPa</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Wind</span><span class="ov-card__metric-value">12 km/h</span></div>
+                <div class="ov-card__spark"><svg width="100%" height="28" viewBox="0 0 300 28" preserveAspectRatio="none"><defs><linearGradient id="ds4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6b7f6a" stop-opacity="0.2"/><stop offset="100%" stop-color="#6b7f6a" stop-opacity="0"/></linearGradient></defs><path d="M0,18 C60,16 120,12 180,10 C240,8 280,12 300,16 L300,28 L0,28 Z" fill="url(#ds4)"/><path d="M0,18 C60,16 120,12 180,10 C240,8 280,12 300,16" fill="none" stroke="#6b7f6a" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="spacer"></div>
+
+<!-- ================================================================
+     DARK DETAIL
+     ================================================================ -->
+<div id="dark-detail">
+  <div class="section-head">
+    <p class="section-head__eyebrow">Dark — Detail</p>
+    <h2 class="section-head__title">Single location, full data</h2>
+    <p class="section-head__desc">Hero with massive temperature over the ridgeline. Outlined text, reading bars, expanded charts.</p>
+  </div>
+  <div class="mockup-wrap">
+    <div class="mockup-frame">
+      <div class="dark">
+        <div class="dt-hero">
+          <div class="dt-hero__sky" style="position:absolute;inset:0;background:linear-gradient(180deg, #0c1220 0%, #162038 30%, #2a3a5e 55%, #3d4a6b 75%, #1a1e2e 100%)">
+            <svg style="position:absolute;inset:0" viewBox="0 0 900 280" preserveAspectRatio="xMidYMid slice"><circle cx="120" cy="40" r="1" fill="#fff" opacity="0.5"/><circle cx="340" cy="65" r="0.8" fill="#fff" opacity="0.3"/><circle cx="520" cy="30" r="1.2" fill="#fff" opacity="0.4"/><circle cx="680" cy="55" r="0.7" fill="#fff" opacity="0.25"/><circle cx="800" cy="35" r="1" fill="#fff" opacity="0.4"/><circle cx="450" cy="45" r="0.9" fill="#fff" opacity="0.35"/></svg>
+            <svg style="position:absolute;bottom:0;left:0;right:0" viewBox="0 0 900 120" preserveAspectRatio="none" width="100%" height="120">
+              <path d="M0,80 Q60,50 120,60 Q180,70 240,40 Q300,10 360,30 Q420,50 480,25 Q540,0 600,20 Q660,40 720,15 Q780,0 840,30 L900,20 L900,120 L0,120 Z" fill="#1a1e2e" opacity="0.6"/>
+              <path d="M0,90 Q80,65 160,75 Q240,85 320,55 Q400,30 480,50 Q560,70 640,45 Q720,20 800,50 L900,40 L900,120 L0,120 Z" fill="#0c0f12"/>
+            </svg>
+          </div>
+          <div class="dt-hero__content">
+            <div class="dt-hero__nav"><a href="#" class="dt-hero__back">← All locations</a><div class="dt-hero__brand">TaraWx</div></div>
+            <div class="dt-hero__bottom">
+              <div><div class="dt-hero__name">Kime <span class="dt-hero__name-outline">Hut</span></div><div class="dt-hero__meta">▲ 1427m · Tararua Range · –40.86°, 175.39°</div></div>
+              <div style="text-align:right"><div class="dt-hero__temp">7.8°</div><div class="dt-hero__temp-label">Current temperature</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="dt-readings">
+          <div class="dt-reading"><div class="dt-reading__label">Humidity</div><div class="dt-reading__value">94<span class="dt-reading__unit">%</span></div><div class="dt-reading__bar"><div class="dt-reading__bar-fill" style="width:94%;background:#6b7f6a;opacity:0.6"></div></div></div>
+          <div class="dt-reading"><div class="dt-reading__label">Pressure</div><div class="dt-reading__value">993.2<span class="dt-reading__unit">hPa</span></div><div class="dt-reading__bar"><div class="dt-reading__bar-fill" style="width:65%;background:#c17f2a;opacity:0.5"></div></div></div>
+          <div class="dt-reading"><div class="dt-reading__label">Wind</div><div class="dt-reading__value">38<span class="dt-reading__unit">km/h</span></div><div class="dt-reading__bar"><div class="dt-reading__bar-fill" style="width:38%;background:#c17f2a;opacity:0.5"></div></div></div>
+          <div class="dt-reading"><div class="dt-reading__label">24h Range</div><div class="dt-reading__value">6.6–9.3<span class="dt-reading__unit">°C</span></div><div class="dt-reading__bar"><div class="dt-reading__bar-fill" style="width:30%;left:25%;background:rgba(255,255,255,0.2)"></div></div></div>
+        </div>
+        <div class="dt-charts">
+          <div class="dt-charts__row">
+            <div class="dt-chart-block">
+              <div class="dt-chart-block__header"><span class="dt-chart-block__label">Temperature — 24h</span><span class="dt-chart-block__range">6.6 – 9.3 °C</span></div>
+              <svg width="100%" height="80" viewBox="0 0 400 80" preserveAspectRatio="none">
+                <defs><linearGradient id="ddc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c17f2a" stop-opacity="0.2"/><stop offset="100%" stop-color="#c17f2a" stop-opacity="0"/></linearGradient></defs>
+                <line x1="0" y1="20" x2="400" y2="20" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/><line x1="0" y1="40" x2="400" y2="40" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/><line x1="0" y1="60" x2="400" y2="60" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/>
+                <path d="M0,30 C30,27 60,22 100,18 C140,14 180,12 220,16 C260,20 300,30 340,38 C370,43 400,45 400,45 L400,80 L0,80 Z" fill="url(#ddc1)"/>
+                <path d="M0,30 C30,27 60,22 100,18 C140,14 180,12 220,16 C260,20 300,30 340,38 C370,43 400,45 400,45" fill="none" stroke="#c17f2a" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="400" cy="45" r="3" fill="#c17f2a"/>
+                <g font-family="'Azeret Mono', monospace" font-size="8" fill="rgba(255,255,255,0.15)"><text x="0" y="76">00:00</text><text x="100" y="76">06:00</text><text x="200" y="76">12:00</text><text x="300" y="76">18:00</text><text x="372" y="76">Now</text></g>
+              </svg>
+            </div>
+            <div class="dt-chart-block">
+              <div class="dt-chart-block__header"><span class="dt-chart-block__label">Pressure — 24h</span><span class="dt-chart-block__range">992.9 – 1001.6 hPa</span></div>
+              <svg width="100%" height="80" viewBox="0 0 400 80" preserveAspectRatio="none">
+                <defs><linearGradient id="ddc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6b7f6a" stop-opacity="0.2"/><stop offset="100%" stop-color="#6b7f6a" stop-opacity="0"/></linearGradient></defs>
+                <line x1="0" y1="20" x2="400" y2="20" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/><line x1="0" y1="40" x2="400" y2="40" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/><line x1="0" y1="60" x2="400" y2="60" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/>
+                <path d="M0,20 C40,18 80,22 120,25 C160,28 200,32 240,35 C280,38 320,40 360,42 L400,44 L400,80 L0,80 Z" fill="url(#ddc2)"/>
+                <path d="M0,20 C40,18 80,22 120,25 C160,28 200,32 240,35 C280,38 320,40 360,42 L400,44" fill="none" stroke="#6b7f6a" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="400" cy="44" r="3" fill="#6b7f6a"/>
+                <g font-family="'Azeret Mono', monospace" font-size="8" fill="rgba(255,255,255,0.15)"><text x="0" y="76">00:00</text><text x="100" y="76">06:00</text><text x="200" y="76">12:00</text><text x="300" y="76">18:00</text><text x="372" y="76">Now</text></g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="spacer"></div>
+
+<!-- ================================================================
+     LIGHT OVERVIEW
+     ================================================================ -->
+<div id="light-overview">
+  <div class="section-head">
+    <p class="section-head__eyebrow">Light — Overview</p>
+    <h2 class="section-head__title">Same layout, warm palette</h2>
+    <p class="section-head__desc">Identical grid and data hierarchy. Paper background, softer sky gradients (dawn instead of twilight), darker text. Ridgeline silhouettes still work against the lighter sky.</p>
+  </div>
+  <div class="mockup-wrap">
+    <div class="mockup-frame">
+      <div class="light">
+        <div class="ov-header">
+          <div><div class="ov-header__brand">TaraWx</div><div class="ov-header__sub">Tararua Range — mesh sensor conditions</div></div>
+          <div class="ov-header__time">29 Mar 2026 · 21:58 NZDT</div>
+        </div>
+        <div class="ov-cards">
+          <!-- Kime light -->
+          <div class="ov-card">
+            <div class="ov-card__sky sky--kime">
+              <div class="ov-card__info"><div class="ov-card__name">Kime Hut</div><div class="ov-card__elev">1427m</div></div>
+              <svg class="ov-card__ridge" viewBox="0 0 500 50" preserveAspectRatio="none" width="100%" height="50"><path d="M0,30 Q40,15 80,20 Q120,25 160,12 Q200,0 240,8 Q280,16 320,10 Q360,4 400,15 Q440,26 480,18 L500,22 L500,50 L0,50 Z" fill="#f4f1ea"/></svg>
+            </div>
+            <div class="ov-card__data">
+              <div><div class="ov-card__temp">7.8<span class="ov-card__temp-unit">°</span></div></div>
+              <div class="ov-card__secondary">
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Humidity</span><span class="ov-card__metric-value">94%</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Pressure</span><span class="ov-card__metric-value">993.2 hPa</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Wind</span><span class="ov-card__metric-value">38 km/h</span></div>
+                <div class="ov-card__spark"><svg width="100%" height="28" viewBox="0 0 300 28" preserveAspectRatio="none"><defs><linearGradient id="ls1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6b7f6a" stop-opacity="0.25"/><stop offset="100%" stop-color="#6b7f6a" stop-opacity="0.03"/></linearGradient></defs><path d="M0,10 C30,8 60,5 90,4 C120,3 150,5 180,10 C210,15 240,19 270,20 L300,22 L300,28 L0,28 Z" fill="url(#ls1)"/><path d="M0,10 C30,8 60,5 90,4 C120,3 150,5 180,10 C210,15 240,19 270,20 L300,22" fill="none" stroke="#6b7f6a" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+              </div>
+            </div>
+          </div>
+          <!-- Alpha light -->
+          <div class="ov-card">
+            <div class="ov-card__sky sky--alpha">
+              <div class="ov-card__info"><div class="ov-card__name">Alpha Hut</div><div class="ov-card__elev">1360m</div></div>
+              <svg class="ov-card__ridge" viewBox="0 0 500 50" preserveAspectRatio="none" width="100%" height="50"><path d="M0,22 Q60,10 120,18 Q180,26 240,14 Q300,2 360,12 Q420,22 480,16 L500,20 L500,50 L0,50 Z" fill="#f4f1ea"/></svg>
+            </div>
+            <div class="ov-card__data">
+              <div><div class="ov-card__temp">5.2<span class="ov-card__temp-unit">°</span></div></div>
+              <div class="ov-card__secondary">
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Humidity</span><span class="ov-card__metric-value">88%</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Pressure</span><span class="ov-card__metric-value">996.1 hPa</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Wind</span><span class="ov-card__metric-value">22 km/h</span></div>
+                <div class="ov-card__spark"><svg width="100%" height="28" viewBox="0 0 300 28" preserveAspectRatio="none"><defs><linearGradient id="ls2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c17f2a" stop-opacity="0.25"/><stop offset="100%" stop-color="#c17f2a" stop-opacity="0.03"/></linearGradient></defs><path d="M0,8 C40,6 80,4 120,6 C160,8 200,14 240,18 L300,20 L300,28 L0,28 Z" fill="url(#ls2)"/><path d="M0,8 C40,6 80,4 120,6 C160,8 200,14 240,18 L300,20" fill="none" stroke="#c17f2a" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+              </div>
+            </div>
+          </div>
+          <!-- Powell light -->
+          <div class="ov-card">
+            <div class="ov-card__sky sky--powell">
+              <div class="ov-card__info"><div class="ov-card__name">Powell Hut</div><div class="ov-card__elev">1100m</div></div>
+              <svg class="ov-card__ridge" viewBox="0 0 500 50" preserveAspectRatio="none" width="100%" height="50"><path d="M0,28 Q50,18 100,22 Q150,26 200,16 Q250,6 300,14 Q350,22 400,12 Q450,6 500,18 L500,50 L0,50 Z" fill="#f4f1ea"/></svg>
+            </div>
+            <div class="ov-card__data">
+              <div><div class="ov-card__temp">9.4<span class="ov-card__temp-unit">°</span></div></div>
+              <div class="ov-card__secondary">
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Humidity</span><span class="ov-card__metric-value">91%</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Pressure</span><span class="ov-card__metric-value">1001.4 hPa</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Wind</span><span class="ov-card__metric-value">— km/h</span></div>
+                <div class="ov-card__spark"><svg width="100%" height="28" viewBox="0 0 300 28" preserveAspectRatio="none"><defs><linearGradient id="ls3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6b7f6a" stop-opacity="0.25"/><stop offset="100%" stop-color="#6b7f6a" stop-opacity="0.03"/></linearGradient></defs><path d="M0,14 C50,12 100,10 150,8 C200,6 250,10 300,14 L300,28 L0,28 Z" fill="url(#ls3)"/><path d="M0,14 C50,12 100,10 150,8 C200,6 250,10 300,14" fill="none" stroke="#6b7f6a" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+              </div>
+            </div>
+          </div>
+          <!-- Dundas light -->
+          <div class="ov-card">
+            <div class="ov-card__sky sky--dundas">
+              <div class="ov-card__info"><div class="ov-card__name">Dundas Hut</div><div class="ov-card__elev">980m</div></div>
+              <svg class="ov-card__ridge" viewBox="0 0 500 50" preserveAspectRatio="none" width="100%" height="50"><path d="M0,20 Q70,8 140,16 Q210,24 280,10 Q350,0 420,14 Q460,22 500,18 L500,50 L0,50 Z" fill="#f4f1ea"/></svg>
+            </div>
+            <div class="ov-card__data">
+              <div><div class="ov-card__temp">11.1<span class="ov-card__temp-unit">°</span></div></div>
+              <div class="ov-card__secondary">
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Humidity</span><span class="ov-card__metric-value">85%</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Pressure</span><span class="ov-card__metric-value">1004.8 hPa</span></div>
+                <div class="ov-card__metric"><span class="ov-card__metric-label">Wind</span><span class="ov-card__metric-value">12 km/h</span></div>
+                <div class="ov-card__spark"><svg width="100%" height="28" viewBox="0 0 300 28" preserveAspectRatio="none"><defs><linearGradient id="ls4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6b7f6a" stop-opacity="0.25"/><stop offset="100%" stop-color="#6b7f6a" stop-opacity="0.03"/></linearGradient></defs><path d="M0,18 C60,16 120,12 180,10 C240,8 280,12 300,16 L300,28 L0,28 Z" fill="url(#ls4)"/><path d="M0,18 C60,16 120,12 180,10 C240,8 280,12 300,16" fill="none" stroke="#6b7f6a" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="spacer"></div>
+
+<!-- ================================================================
+     LIGHT DETAIL
+     ================================================================ -->
+<div id="light-detail">
+  <div class="section-head">
+    <p class="section-head__eyebrow">Light — Detail</p>
+    <h2 class="section-head__title">Same hero, warm data area</h2>
+    <p class="section-head__desc">The sky hero stays atmospheric (still works on light). The readings and charts below sit on the warm paper background with earthy accent colors.</p>
+  </div>
+  <div class="mockup-wrap">
+    <div class="mockup-frame">
+      <div class="light">
+        <div class="dt-hero">
+          <div class="dt-hero__sky" style="position:absolute;inset:0;">
+            <svg style="position:absolute;inset:0" viewBox="0 0 900 280" preserveAspectRatio="xMidYMid slice"><circle cx="120" cy="40" r="1" fill="#fff" opacity="0.3"/><circle cx="340" cy="65" r="0.8" fill="#fff" opacity="0.2"/><circle cx="520" cy="30" r="1.2" fill="#fff" opacity="0.25"/><circle cx="680" cy="55" r="0.7" fill="#fff" opacity="0.15"/><circle cx="800" cy="35" r="1" fill="#fff" opacity="0.25"/></svg>
+            <svg style="position:absolute;bottom:0;left:0;right:0" viewBox="0 0 900 120" preserveAspectRatio="none" width="100%" height="120">
+              <path d="M0,80 Q60,50 120,60 Q180,70 240,40 Q300,10 360,30 Q420,50 480,25 Q540,0 600,20 Q660,40 720,15 Q780,0 840,30 L900,20 L900,120 L0,120 Z" fill="#8098b4" opacity="0.4"/>
+              <path d="M0,90 Q80,65 160,75 Q240,85 320,55 Q400,30 480,50 Q560,70 640,45 Q720,20 800,50 L900,40 L900,120 L0,120 Z" fill="#f4f1ea"/>
+            </svg>
+          </div>
+          <div class="dt-hero__content">
+            <div class="dt-hero__nav"><a href="#" class="dt-hero__back">← All locations</a><div class="dt-hero__brand">TaraWx</div></div>
+            <div class="dt-hero__bottom">
+              <div><div class="dt-hero__name">Kime <span class="dt-hero__name-outline">Hut</span></div><div class="dt-hero__meta">▲ 1427m · Tararua Range · –40.86°, 175.39°</div></div>
+              <div style="text-align:right"><div class="dt-hero__temp">7.8°</div><div class="dt-hero__temp-label">Current temperature</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="dt-readings">
+          <div class="dt-reading"><div class="dt-reading__label">Humidity</div><div class="dt-reading__value">94<span class="dt-reading__unit">%</span></div><div class="dt-reading__bar"><div class="dt-reading__bar-fill" style="width:94%;background:#6b7f6a;opacity:0.4"></div></div></div>
+          <div class="dt-reading"><div class="dt-reading__label">Pressure</div><div class="dt-reading__value">993.2<span class="dt-reading__unit">hPa</span></div><div class="dt-reading__bar"><div class="dt-reading__bar-fill" style="width:65%;background:#c17f2a;opacity:0.35"></div></div></div>
+          <div class="dt-reading"><div class="dt-reading__label">Wind</div><div class="dt-reading__value">38<span class="dt-reading__unit">km/h</span></div><div class="dt-reading__bar"><div class="dt-reading__bar-fill" style="width:38%;background:#c17f2a;opacity:0.35"></div></div></div>
+          <div class="dt-reading"><div class="dt-reading__label">24h Range</div><div class="dt-reading__value">6.6–9.3<span class="dt-reading__unit">°C</span></div><div class="dt-reading__bar"><div class="dt-reading__bar-fill" style="width:30%;left:25%;background:rgba(0,0,0,0.08)"></div></div></div>
+        </div>
+        <div class="dt-charts">
+          <div class="dt-charts__row">
+            <div class="dt-chart-block">
+              <div class="dt-chart-block__header"><span class="dt-chart-block__label">Temperature — 24h</span><span class="dt-chart-block__range">6.6 – 9.3 °C</span></div>
+              <svg width="100%" height="80" viewBox="0 0 400 80" preserveAspectRatio="none">
+                <defs><linearGradient id="ldc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6b7f6a" stop-opacity="0.18"/><stop offset="100%" stop-color="#6b7f6a" stop-opacity="0.02"/></linearGradient></defs>
+                <line x1="0" y1="20" x2="400" y2="20" stroke="#ddd8cc" stroke-width="0.5"/><line x1="0" y1="40" x2="400" y2="40" stroke="#ddd8cc" stroke-width="0.5"/><line x1="0" y1="60" x2="400" y2="60" stroke="#ddd8cc" stroke-width="0.5"/>
+                <path d="M0,30 C30,27 60,22 100,18 C140,14 180,12 220,16 C260,20 300,30 340,38 C370,43 400,45 400,45 L400,80 L0,80 Z" fill="url(#ldc1)"/>
+                <path d="M0,30 C30,27 60,22 100,18 C140,14 180,12 220,16 C260,20 300,30 340,38 C370,43 400,45 400,45" fill="none" stroke="#6b7f6a" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="400" cy="45" r="3" fill="#6b7f6a"/>
+                <g font-family="'Azeret Mono', monospace" font-size="8" fill="#c4bfb0"><text x="0" y="76">00:00</text><text x="100" y="76">06:00</text><text x="200" y="76">12:00</text><text x="300" y="76">18:00</text><text x="372" y="76">Now</text></g>
+              </svg>
+            </div>
+            <div class="dt-chart-block">
+              <div class="dt-chart-block__header"><span class="dt-chart-block__label">Pressure — 24h</span><span class="dt-chart-block__range">992.9 – 1001.6 hPa</span></div>
+              <svg width="100%" height="80" viewBox="0 0 400 80" preserveAspectRatio="none">
+                <defs><linearGradient id="ldc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c17f2a" stop-opacity="0.15"/><stop offset="100%" stop-color="#c17f2a" stop-opacity="0.02"/></linearGradient></defs>
+                <line x1="0" y1="20" x2="400" y2="20" stroke="#ddd8cc" stroke-width="0.5"/><line x1="0" y1="40" x2="400" y2="40" stroke="#ddd8cc" stroke-width="0.5"/><line x1="0" y1="60" x2="400" y2="60" stroke="#ddd8cc" stroke-width="0.5"/>
+                <path d="M0,20 C40,18 80,22 120,25 C160,28 200,32 240,35 C280,38 320,40 360,42 L400,44 L400,80 L0,80 Z" fill="url(#ldc2)"/>
+                <path d="M0,20 C40,18 80,22 120,25 C160,28 200,32 240,35 C280,38 320,40 360,42 L400,44" fill="none" stroke="#c17f2a" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="400" cy="44" r="3" fill="#c17f2a"/>
+                <g font-family="'Azeret Mono', monospace" font-size="8" fill="#c4bfb0"><text x="0" y="76">00:00</text><text x="100" y="76">06:00</text><text x="200" y="76">12:00</text><text x="300" y="76">18:00</text><text x="372" y="76">Now</text></g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="spacer"></div>
+
+<!-- NOTES -->
+<section class="notes" id="notes">
+  <h2 class="notes__title">Comparing dark vs light</h2>
+  <div class="notes__grid">
+    <div class="note-card">
+      <h3 class="note-card__title">What stays the same</h3>
+      <p class="note-card__body">Identical layout, data hierarchy, typography (Oswald numbers, Azeret Mono labels), SVG ridgelines, sparkline charts, and overview→detail flow. Only colors and opacities change.</p>
+    </div>
+    <div class="note-card">
+      <h3 class="note-card__title">What changes</h3>
+      <p class="note-card__body">Background flips from #0c0f12 to #f4f1ea. Sky gradients shift from twilight to dawn. Ridgeline SVG fills match the card background. Chart strokes use greens instead of amber on light. Text inverts.</p>
+    </div>
+    <div class="note-card">
+      <h3 class="note-card__title">The hero sky works either way</h3>
+      <p class="note-card__body">The detail page hero always has a sky gradient — it reads as dramatic on dark, and as an atmospheric "window" on light. The mountain silhouette blends into the card background below.</p>
+    </div>
+    <div class="note-card">
+      <h3 class="note-card__title">prefers-color-scheme</h3>
+      <p class="note-card__body">Since both use the same layout, we can ship both as a single CSS file with @media (prefers-color-scheme: dark/light) switching just the color variables. No JS toggle needed.</p>
+    </div>
+  </div>
+</section>
+
+<div style="height:4rem"></div>
+
+</body>
+</html>
