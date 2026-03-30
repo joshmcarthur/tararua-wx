@@ -1,18 +1,21 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { nodes } from '../nodes.config';
-import { getCurrentState, getHistory } from '../lib/hass';
+import { absentSensorReading, getCurrentState, getHistory } from '../lib/hass';
 import NodeCard from '../components/NodeCard.astro';
 
 const siteBuiltAt = new Date();
 
 const nodePayloads = await Promise.all(
 	nodes.map(async (node) => {
+		const hasWind = Boolean(node.entities.windSpeed);
 		const [temp, humidity, pressure, wind] = await Promise.all([
 			getCurrentState(node.entities.temperature),
 			getCurrentState(node.entities.humidity),
 			getCurrentState(node.entities.pressure),
-			getCurrentState(node.entities.windSpeed),
+			hasWind && node.entities.windSpeed
+				? getCurrentState(node.entities.windSpeed)
+				: Promise.resolve(absentSensorReading()),
 		]);
 		const [tempHistory, pressureHistory] = await Promise.all([
 			getHistory(node.entities.temperature, 24),
@@ -23,7 +26,7 @@ const nodePayloads = await Promise.all(
 			temp,
 			humidity,
 			pressure,
-			wind,
+			wind: hasWind ? wind : undefined,
 			tempHistory,
 			pressureHistory,
 		};

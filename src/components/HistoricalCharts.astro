@@ -16,15 +16,17 @@ interface Props {
 	nodeId: string;
 	dailyStats: DailyStats[];
 	summary: HistoricalSummary;
+	/** When false, wind chart and record-gust summary are omitted */
+	hasWind: boolean;
 	units: {
 		temp: string;
 		pressure: string;
 		humidity: string;
-		wind: string;
+		wind?: string;
 	};
 }
 
-const { nodeId, dailyStats, summary, units } = Astro.props;
+const { nodeId, dailyStats, summary, units, hasWind } = Astro.props;
 
 const windows = [
 	{ key: '7d', days: 7, label: '7d' },
@@ -35,13 +37,14 @@ const windows = [
 
 function makePanel(w: (typeof windows)[number]) {
 	const slice = sliceLastDays(dailyStats, w.days);
+	const windUnit = units.wind ?? '';
 	return {
 		...w,
 		slice,
 		temp: buildTempBand(slice, units.temp),
 		humidity: buildLineArea(slice, (d) => d.humidityMean, units.humidity),
 		pressure: buildLineArea(slice, (d) => d.pressureMean, units.pressure),
-		wind: buildWindBars(slice, units.wind),
+		wind: hasWind ? buildWindBars(slice, windUnit) : buildWindBars([], ''),
 		ticks: xAxisTicks(slice.map((d) => d.date)),
 	};
 }
@@ -137,22 +140,24 @@ function tipLabelPos(tip: TipPoint) {
 						</span>
 					</div>
 				</div>
-				<div class="dt-reading">
-					<div class="dt-reading__label">Record gust (period)</div>
-					<div class="dt-reading__value">
-						{summary.recordWindMax > 0 ? (
-							<>
-								{Math.round(summary.recordWindMax)}
-								<span class="dt-reading__unit">{units.wind}</span>
-							</>
-						) : (
-							<span class="hist-summary__dash">—</span>
+				{hasWind ? (
+					<div class="dt-reading">
+						<div class="dt-reading__label">Record gust (period)</div>
+						<div class="dt-reading__value">
+							{summary.recordWindMax > 0 ? (
+								<>
+									{Math.round(summary.recordWindMax)}
+									<span class="dt-reading__unit">{units.wind}</span>
+								</>
+							) : (
+								<span class="hist-summary__dash">—</span>
+							)}
+						</div>
+						{summary.recordWindDate && (
+							<div class="hist-summary__sub">{formatRecordDate(summary.recordWindDate)}</div>
 						)}
 					</div>
-					{summary.recordWindDate && (
-						<div class="hist-summary__sub">{formatRecordDate(summary.recordWindDate)}</div>
-					)}
-				</div>
+				) : null}
 			</div>
 
 			<div class="hist-tabs">
@@ -585,6 +590,7 @@ function tipLabelPos(tip: TipPoint) {
 									)}
 								</div>
 
+								{hasWind ? (
 								<div class="hist-chart-block">
 									<div class="dt-chart-block__header">
 										<span class="dt-chart-block__label">
@@ -704,6 +710,7 @@ function tipLabelPos(tip: TipPoint) {
 										<p class="hist-chart__empty">No wind data in this window</p>
 									)}
 								</div>
+								) : null}
 							</div>
 						</div>
 					))}

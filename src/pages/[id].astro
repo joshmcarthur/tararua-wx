@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { nodes } from '../nodes.config';
 import type { WeatherNode } from '../nodes.config';
 import {
+	absentSensorReading,
 	buildDailyStats,
 	getCurrentState,
 	getHistory,
@@ -25,13 +26,17 @@ interface Props {
 
 const { node } = Astro.props;
 
+const hasWind = Boolean(node.entities.windSpeed);
+const builtAt = new Date();
+
 const [temp, humidity, pressure, wind] = await Promise.all([
 	getCurrentState(node.entities.temperature),
 	getCurrentState(node.entities.humidity),
 	getCurrentState(node.entities.pressure),
-	getCurrentState(node.entities.windSpeed),
+	hasWind && node.entities.windSpeed
+		? getCurrentState(node.entities.windSpeed)
+		: Promise.resolve(absentSensorReading()),
 ]);
-const builtAt = new Date();
 const hourMs = 60 * 60 * 1000;
 const day24hStart = new Date(builtAt.getTime() - 24 * hourMs);
 
@@ -44,7 +49,9 @@ const [
 	getHistory(node.entities.temperature, 8760),
 	getHistory(node.entities.pressure, 8760),
 	getHistory(node.entities.humidity, 8760),
-	getHistory(node.entities.windSpeed, 8760),
+	hasWind && node.entities.windSpeed
+		? getHistory(node.entities.windSpeed, 8760)
+		: Promise.resolve([]),
 ]);
 
 const tempHistory = tempHistoryYear.filter((p) => p.timestamp >= day24hStart);
@@ -56,7 +63,7 @@ const dailyStats = buildDailyStats({
 	tempHistory: tempHistoryYear,
 	pressureHistory: pressureHistoryYear,
 	humidityHistory: humidityHistoryYear,
-	windHistory: windHistoryYear,
+	...(hasWind ? { windHistory: windHistoryYear } : {}),
 });
 const historicalSummary = summarizeDailyHistory(dailyStats, builtAt);
 
@@ -91,7 +98,9 @@ const pressureBar = Math.min(
 	100,
 	Math.max(0, ((pressure.value - 960) / (1040 - 960)) * 100),
 );
-const windBar = Math.min(100, Math.max(0, wind.value));
+const windBar = hasWind
+	? Math.min(100, Math.max(0, wind.value))
+	: 0;
 
 const [lat, lon] = node.coordinates;
 const mapHref = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}&zoom=13`;
@@ -126,18 +135,21 @@ const mapHref = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}&zoom=13`
 					/>
 				</div>
 			</div>
-			<div class="dt-reading">
-				<div class="dt-reading__label">Wind</div>
-				<div class="dt-reading__value">
-					{fmt(wind.value, 0)}<span class="dt-reading__unit">km/h</span>
+			{hasWind ? (
+				<div class="dt-reading">
+					<div class="dt-reading__label">Wind</div>
+					<div class="dt-reading__value">
+						{fmt(wind.value, 0)}
+						<span class="dt-reading__unit">km/h</span>
+					</div>
+					<div class="dt-reading__bar">
+						<div
+							class="dt-reading__bar-fill"
+							style={`width: ${windBar}%; background: var(--accent); opacity: var(--reading-bar-accent-opacity)`}
+						/>
+					</div>
 				</div>
-				<div class="dt-reading__bar">
-					<div
-						class="dt-reading__bar-fill"
-						style={`width: ${windBar}%; background: var(--accent); opacity: var(--reading-bar-accent-opacity)`}
-					/>
-				</div>
-			</div>
+			) : null}
 			<div class="dt-reading">
 				<div class="dt-reading__label">24h range</div>
 				<div class="dt-reading__value">
@@ -195,11 +207,12 @@ const mapHref = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}&zoom=13`
 			nodeId={node.id}
 			dailyStats={dailyStats}
 			summary={historicalSummary}
+			hasWind={hasWind}
 			units={{
 				temp: temp.unit,
 				pressure: pressure.unit,
 				humidity: humidity.unit || '%',
-				wind: wind.unit,
+				...(hasWind ? { wind: wind.unit } : {}),
 			}}
 		/>
 

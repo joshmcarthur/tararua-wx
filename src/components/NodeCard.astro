@@ -8,7 +8,8 @@ interface Props {
 	temp: SensorReading;
 	humidity: SensorReading;
 	pressure: SensorReading;
-	wind: SensorReading;
+	/** Omitted when the node has no wind sensor */
+	wind?: SensorReading;
 	tempHistory: HistoryPoint[];
 	pressureHistory: HistoryPoint[];
 }
@@ -21,9 +22,13 @@ function fmt(v: number, digits = 1): string {
 }
 
 const windDisplay =
-	Number.isFinite(wind.value) && wind.value >= 0
+	wind &&
+	Number.isFinite(wind.value) &&
+	wind.value >= 0
 		? `${fmt(wind.value, 0)}${wind.unit ? ` ${wind.unit}` : ''}`
-		: `—${wind.unit ? ` ${wind.unit}` : ''}`;
+		: wind
+			? `—${wind.unit ? ` ${wind.unit}` : ''}`
+			: null;
 ---
 
 <a class="ov-card-link" href={`/${node.id}/`}>
@@ -73,10 +78,12 @@ const windDisplay =
 						{pressure.unit ? ` ${pressure.unit}` : ''}
 					</span>
 				</div>
-				<div class="ov-card__metric">
-					<span class="ov-card__metric-label">Wind</span>
-					<span class="ov-card__metric-value">{windDisplay}</span>
-				</div>
+				{windDisplay !== null ? (
+					<div class="ov-card__metric">
+						<span class="ov-card__metric-label">Wind</span>
+						<span class="ov-card__metric-value">{windDisplay}</span>
+					</div>
+				) : null}
 				<div class="ov-card__spark">
 					<Sparkline
 						label="Temperature"
