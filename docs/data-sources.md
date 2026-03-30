@@ -68,16 +68,16 @@ Home Assistant receives Meshtastic telemetry via its [MQTT integration](https://
 Sensor entities follow the pattern:
 
 ```
-sensor.tarawx_<location_slug>_<measurement>
+sensor.meshtastic_<node-id>_<measurement>
 ```
 
 Examples:
 
 ```
-sensor.tarawx_kime_hut_temperature
-sensor.tarawx_kime_hut_humidity
-sensor.tarawx_kime_hut_pressure
-sensor.tarawx_kime_hut_wind_speed
+sensor.meshtastic_kime_hut_temperature
+sensor.meshtastic_kime_hut_humidity
+sensor.meshtastic_kime_hut_pressure
+sensor.meshtastic_kime_hut_wind_speed
 ```
 
 ### Home Assistant REST API
