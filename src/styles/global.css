@@ -1,4 +1,4 @@
-/* TaraWx — tokens + layout from design-exploration.html */
+/* Tararua Wx — tokens + layout from design-exploration.html */
 
 :root {
 	--bg: #f4f1ea;
@@ -28,7 +28,7 @@
 	--temp-label: #454d42;
 	--temp-unit-muted: #b8b0a0;
 	--metric-value: #555;
-	--chart-range: #9a948a;
+	--muted-strong: #9a948a;
 	--reading-bar-range: rgba(0, 0, 0, 0.08);
 	--reading-bar-humidity-bg: #6b7f6a;
 	--reading-bar-humidity-opacity: 0.4;
@@ -64,7 +64,7 @@
 		--temp-label: rgba(255, 255, 255, 0.3);
 		--temp-unit-muted: rgba(255, 255, 255, 0.3);
 		--metric-value: rgba(255, 255, 255, 0.6);
-		--chart-range: rgba(255, 255, 255, 0.15);
+		--muted-strong: rgba(255, 255, 255, 0.15);
 		--reading-bar-range: rgba(255, 255, 255, 0.2);
 		--reading-bar-humidity-bg: #6b7f6a;
 		--reading-bar-humidity-opacity: 0.6;
@@ -125,37 +125,38 @@ body.site-body {
 .dt-hero__brand {
 	font-family: var(--font-brand);
 	font-weight: 800;
-	font-size: 0.875rem;
+	font-size: 1rem;
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--ink);
 }
 
 .ov-header__sub {
-	font-size: 0.78rem;
+	font-size: 1rem;
 	margin-top: 0.2rem;
+	margin-bottom: 0;
 	color: var(--label-uppercase);
 }
 
 @media (prefers-color-scheme: dark) {
 	.ov-header__sub {
-		color: rgba(255, 255, 255, 0.52);
+		color: var(--muted-strong);
 	}
 	.ov-header__time {
-		color: #444;
+		color: var(--muted-strong);
 	}
 }
 
 .ov-header__time {
 	font-family: var(--font-mono);
-	font-size: 0.65rem;
+	font-size: .875rem;
 	letter-spacing: 0.04em;
 	color: var(--muted-strong);
 }
 
 @media (prefers-color-scheme: light) {
 	.ov-header__time {
-		color: #aaa;
+		color: var(--muted-strong);
 	}
 }
 
@@ -164,25 +165,12 @@ body.site-body {
 	display: grid;
 	grid-template-columns: 1fr;
 	gap: 1px;
-	background: var(--border);
 	margin-top: 0;
 }
 
 @media (min-width: 40rem) {
 	.node-grid {
 		grid-template-columns: 1fr 1fr;
-	}
-}
-
-@media (prefers-color-scheme: dark) {
-	.node-grid {
-		background: rgba(255, 255, 255, 0.04);
-	}
-}
-
-@media (prefers-color-scheme: light) {
-	.node-grid {
-		background: #d4cfc3;
 	}
 }
 
@@ -260,7 +248,7 @@ body.site-body {
 .ov-card__name {
 	font-family: var(--font-display);
 	font-weight: 700;
-	font-size: 1.1rem;
+	font-size: 1.875rem;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--ink);
@@ -268,7 +256,7 @@ body.site-body {
 
 .ov-card__elev {
 	font-family: var(--font-mono);
-	font-size: 0.62rem;
+	font-size: 1rem;
 	font-weight: 500;
 	margin-top: 0.15rem;
 	color: var(--meta-ink);
@@ -303,7 +291,7 @@ body.site-body {
 	font-weight: 300;
 	font-size: 1.1rem;
 	margin-left: 0.02em;
-	color: var(--temp-unit-muted);
+	color: var(--muted-strong);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -513,7 +501,7 @@ body.site-body {
 
 .dt-hero__meta {
 	font-family: var(--font-mono);
-	font-size: 0.68rem;
+	font-size: 1rem;
 	font-weight: 500;
 	margin-top: 0.4rem;
 	letter-spacing: 0.06em;
@@ -548,8 +536,8 @@ body.site-body {
 	font-size: 0.875rem;
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
-	margin-top: 0.35rem;
-	color: var(--temp-label);
+	margin-top: 0.5rem;
+	color: var(--ink);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -670,14 +658,14 @@ body.site-body {
 .dt-chart-block__range {
 	font-family: var(--font-mono);
 	font-size: 0.875rem;
-	color: var(--chart-range);
+	color: var(--muted-strong);
 }
 
 /* Detail extras */
 .detail-linz {
 	padding: 0 0 2rem;
 	font-family: var(--font-mono);
-	font-size: 0.65rem;
+	font-size: .75rem;
 }
 
 .detail-linz a {
@@ -688,7 +676,7 @@ body.site-body {
 	margin-top: 2rem;
 	padding-top: 1rem;
 	border-top: 1px solid var(--border);
-	font-size: 0.78rem;
+	font-size: 1rem;
 	color: var(--muted-strong);
 }
 
