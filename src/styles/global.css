@@ -366,8 +366,14 @@ body.site-body {
 /* Detail hero */
 .dt-hero {
 	position: relative;
-	height: 330px;
+	height: 400px;
 	overflow: hidden;
+}
+
+@media (min-width: 40rem) {
+	.dt-hero {
+		height: 330px;
+	}
 }
 
 .dt-hero__sky {
@@ -438,11 +444,19 @@ body.site-body {
 	margin-left: auto;
 	margin-right: auto;
 	box-sizing: border-box;
-	padding: 1.5rem 1rem 1.25rem;
+	padding: 1.25rem 1rem 1.25rem;
 	display: flex;
 	flex-direction: column;
-	gap: 3rem;
+	gap: 1.25rem;
+	justify-content: flex-start;
 	pointer-events: none;
+}
+
+@media (min-width: 40rem) {
+	.dt-hero__content {
+		padding: 1.5rem 1rem 1.25rem;
+		gap: 3rem;
+	}
 }
 
 .dt-hero__content a,
@@ -459,9 +473,19 @@ body.site-body {
 
 .dt-hero__nav {
 	display: flex;
-	justify-content: space-between;
-	align-items: center;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.5rem;
 	flex-shrink: 0;
+}
+
+@media (min-width: 40rem) {
+	.dt-hero__nav {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0;
+	}
 }
 
 .dt-hero__back {
@@ -484,11 +508,21 @@ body.site-body {
 
 .dt-hero__bottom {
 	display: flex;
-	justify-content: space-between;
-	align-items: flex-end;
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: flex-start;
 	padding-bottom: 0.25rem;
-	gap: 1rem;
-	flex-wrap: wrap;
+	gap: 1.25rem;
+}
+
+@media (min-width: 40rem) {
+	.dt-hero__bottom {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
 }
 
 .dt-hero__name {
@@ -516,15 +550,52 @@ body.site-body {
 
 .dt-hero__meta {
 	font-family: var(--font-mono);
-	font-size: 1rem;
+	font-size: 0.875rem;
 	font-weight: 500;
-	margin-top: 0.4rem;
+	margin-top: 0.5rem;
 	letter-spacing: 0.06em;
 	color: var(--meta-ink);
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.35rem;
+	line-height: 1.35;
+}
+
+.dt-hero__meta-sep {
+	display: none;
+}
+
+@media (min-width: 40rem) {
+	.dt-hero__meta {
+		font-size: 1rem;
+		margin-top: 0.4rem;
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0;
+		line-height: inherit;
+	}
+
+	.dt-hero__meta-sep {
+		display: inline;
+	}
 }
 
 .dt-hero__temp-block {
-	text-align: right;
+	text-align: center;
+	align-self: center;
+	width: 100%;
+	max-width: 100%;
+}
+
+@media (min-width: 40rem) {
+	.dt-hero__temp-block {
+		text-align: right;
+		align-self: flex-end;
+		width: auto;
+		max-width: none;
+	}
 }
 
 .dt-hero__temp {

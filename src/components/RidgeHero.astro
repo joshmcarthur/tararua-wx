@@ -80,7 +80,9 @@ function fmtTemp(v: number, digits = 1): string {
 					)}
 				</div>
 				<div class="dt-hero__meta">
-					▲ {node.elevation}m · Tararua Range · {latStr}, {lonStr}
+					<span class="dt-hero__meta-part">▲ {node.elevation}m · Tararua Range</span>
+					<span class="dt-hero__meta-sep" aria-hidden="true"> · </span>
+					<span class="dt-hero__meta-part">{latStr}, {lonStr}</span>
 				</div>
 			</div>
 			<div class="dt-hero__temp-block">
