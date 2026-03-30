@@ -23,6 +23,11 @@ export type WeatherNode = {
 	/** [lat, lon] WGS84 */
 	coordinates: [number, number];
 	entities: NodeEntities;
+	/**
+	 * Which entity's timestamp should be treated as this node's “data last updated”.
+	 * Defaults to `temperature` when omitted.
+	 */
+	updatedAtEntity?: keyof NodeEntities;
 	/** Sky behind overview card (see design-exploration.html) */
 	skyGradient: ThemeGradients;
 	/** Detail page hero sky (taller gradient) */

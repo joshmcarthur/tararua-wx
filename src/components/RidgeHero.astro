@@ -1,13 +1,15 @@
 ---
 import type { SensorReading } from '../lib/ha-types';
 import type { WeatherNode } from '../nodes.config';
+import { formatNzDateTime } from '../lib/datetime';
 
 interface Props {
 	node: WeatherNode;
 	temp: SensorReading;
+	updatedAt: Date;
 }
 
-const { node, temp } = Astro.props;
+const { node, temp, updatedAt } = Astro.props;
 
 const parts = node.name.trim().split(/\s+/);
 const outlineWord = parts.length > 1 ? parts[parts.length - 1] : '';
@@ -91,6 +93,12 @@ function fmtTemp(v: number, digits = 1): string {
 					<span class="dt-hero__meta-part">▲ {node.elevation}m · Tararua Range</span>
 					<span class="dt-hero__meta-sep" aria-hidden="true"> · </span>
 					<span class="dt-hero__meta-part">{latStr}, {lonStr}</span>
+				</div>
+				<div class="dt-hero__updated">
+					Updated{' '}
+					<time datetime={updatedAt.toISOString()}>
+						{formatNzDateTime(updatedAt)} (NZ)
+					</time>
 				</div>
 			</div>
 			<div class="dt-hero__temp-block">

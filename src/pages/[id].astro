@@ -37,6 +37,14 @@ const [temp, humidity, pressure, wind] = await Promise.all([
 		? getCurrentState(node.entities.windSpeed)
 		: Promise.resolve(absentSensorReading()),
 ]);
+const updatedAt =
+	(node.updatedAtEntity ?? 'temperature') === 'temperature'
+		? temp.lastUpdated
+		: (node.updatedAtEntity ?? 'temperature') === 'humidity'
+			? humidity.lastUpdated
+			: (node.updatedAtEntity ?? 'temperature') === 'pressure'
+				? pressure.lastUpdated
+				: wind.lastUpdated;
 const hourMs = 60 * 60 * 1000;
 const day24hStart = new Date(builtAt.getTime() - 24 * hourMs);
 
@@ -107,7 +115,7 @@ const mapHref = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}&zoom=13`
 ---
 
 <Layout title={`${node.name} — Tararua Wx`}>
-	<RidgeHero node={node} temp={temp} />
+	<RidgeHero node={node} temp={temp} updatedAt={updatedAt} />
 
 	<div class="site-shell">
 		<div class="dt-readings">
