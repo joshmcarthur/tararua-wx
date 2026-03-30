@@ -1,0 +1,339 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+	title="How This Works — Tararua Wx"
+	description="How Tararua Wx weather nodes collect readings in the mountains, relay them over a mesh network, and publish them to this site."
+>
+	<div class="site-shell how-shell">
+		<header class="how-hero">
+			<div class="how-hero__topline">
+				<a class="how-hero__back" href="/">← Back to conditions</a>
+				<div class="ov-header__brand">Tararua Wx</div>
+			</div>
+			<div class="how-hero__body">
+				<p class="how-hero__eyebrow">How this works</p>
+				<h1 class="how-hero__title">From weather station to website</h1>
+				<p class="how-hero__lede">
+					This site is fed by small weather nodes on the Tararua Range. Each node takes
+					readings on the mountain, hands them across the Meshtastic radio mesh, and the
+					latest data is published here on a regular schedule.
+				</p>
+			</div>
+			<div class="how-hero__ridge" aria-hidden="true">
+				<svg viewBox="0 0 900 220" preserveAspectRatio="none">
+					<path
+						class="how-hero__skyline how-hero__skyline--far"
+						d="M0,155 C70,120 120,142 190,110 C250,84 315,92 380,130 C445,167 520,168 600,124 C665,88 735,91 810,130 C850,151 880,154 900,148 L900,220 L0,220 Z"
+					/>
+					<path
+						class="how-hero__skyline how-hero__skyline--near"
+						d="M0,182 C82,166 130,120 205,132 C282,143 336,94 415,104 C490,114 545,165 622,154 C700,142 746,86 820,103 C855,111 882,130 900,141 L900,220 L0,220 Z"
+					/>
+					<circle class="how-hero__node-dot" cx="160" cy="111" r="5" />
+					<circle class="how-hero__node-dot" cx="430" cy="102" r="5" />
+					<circle class="how-hero__node-dot" cx="760" cy="101" r="5" />
+					<path class="how-hero__signal" d="M165,106 C225,74 325,72 424,98" />
+					<path class="how-hero__signal" d="M435,98 C520,68 640,66 755,96" />
+				</svg>
+			</div>
+		</header>
+
+		<main class="how-main">
+			<section class="how-section how-section--intro">
+				<div class="how-section__lead">
+					<p class="how-section__eyebrow">In short</p>
+					<h2 class="how-section__title">The site shows observed conditions from the range</h2>
+					<p class="how-section__text">
+						Tararua Wx does not use a public weather feed. It shows readings from project-run
+						nodes placed in the mountains, so visitors can see what the air is actually doing
+						up high rather than only at lower-altitude stations.
+					</p>
+				</div>
+				<div class="how-summary-grid">
+					<article class="how-summary-card">
+						<h3>What is measured?</h3>
+						<p>Temperature, humidity, air pressure, and at some sites wind speed.</p>
+					</article>
+					<article class="how-summary-card">
+						<h3>How does it travel?</h3>
+						<p>Nodes pass short messages across a long-range radio mesh until they reach home.</p>
+					</article>
+					<article class="how-summary-card">
+						<h3>How fresh is it?</h3>
+						<p>The public site is rebuilt every 15 to 30 minutes, so it is recent rather than live.</p>
+					</article>
+				</div>
+			</section>
+
+			<section class="how-section">
+				<div class="how-section__grid">
+					<div class="how-section__copy">
+						<p class="how-section__eyebrow">1. Weather nodes</p>
+						<h2 class="how-section__title">Small stations sitting out in the weather</h2>
+						<p class="how-section__text">
+							Each weather node is a compact field station. It includes a Meshtastic radio,
+							power, and sensors that can measure the local conditions around a hut, saddle,
+							or ridge.
+						</p>
+						<p class="how-section__text">
+							That matters because mountain weather can change quickly, and conditions on the
+							range are often very different from what you might see in town.
+						</p>
+					</div>
+					<div class="how-node-card">
+						<div class="how-node-card__heading">A typical node</div>
+						<div class="how-node-card__body">
+							<div class="how-node-part">
+								<div class="how-node-part__icon">01</div>
+								<div>
+									<h3>Weather sensors</h3>
+									<p>Measure air temperature, humidity, pressure, and sometimes wind.</p>
+								</div>
+							</div>
+							<div class="how-node-part">
+								<div class="how-node-part__icon">02</div>
+								<div>
+									<h3>Radio link</h3>
+									<p>Sends short telemetry messages over long-range, low-power radio.</p>
+								</div>
+							</div>
+							<div class="how-node-part">
+								<div class="how-node-part__icon">03</div>
+								<div>
+									<h3>Remote location</h3>
+									<p>Placed where visitors care about the actual mountain conditions.</p>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="how-section">
+				<div class="how-section__grid">
+					<div class="how-section__copy">
+						<p class="how-section__eyebrow">2. Mesh networking</p>
+						<h2 class="how-section__title">Messages can hop from node to node</h2>
+						<p class="how-section__text">
+							Meshtastic uses a mesh network. Instead of every weather node needing a direct
+							line back to home, one node can relay a message onward for another.
+						</p>
+						<p class="how-section__text">
+							In simple terms: if one station cannot reach the gateway in a single hop, nearby
+							nodes can help carry the reading along the ridge until it gets there.
+						</p>
+					</div>
+					<div class="how-diagram-card">
+						<div class="how-diagram-card__label">Example mesh path</div>
+						<div class="how-diagram-scroll how-diagram-scroll--mesh">
+							<svg
+								class="how-mesh-diagram"
+								viewBox="0 0 640 360"
+								role="img"
+								aria-label="Diagram showing weather nodes relaying readings across a mesh network to a gateway"
+							>
+								<defs>
+									<marker
+										id="mesh-arrow"
+										viewBox="0 0 10 10"
+										refX="7"
+										refY="5"
+										markerWidth="6"
+										markerHeight="6"
+										orient="auto-start-reverse"
+									>
+										<path d="M0,0 L10,5 L0,10 Z" fill="currentColor"></path>
+									</marker>
+								</defs>
+								<path
+									class="how-mesh-diagram__ridge"
+									d="M0,260 C70,220 120,242 180,210 C240,178 320,182 390,225 C460,268 520,250 640,185 L640,360 L0,360 Z"
+								/>
+								<path
+									class="how-mesh-diagram__hop"
+									d="M110,214 C155,178 220,170 278,213"
+									marker-end="url(#mesh-arrow)"
+								/>
+								<path
+									class="how-mesh-diagram__hop"
+									d="M295,213 C340,160 408,164 468,222"
+									marker-end="url(#mesh-arrow)"
+								/>
+								<path
+									class="how-mesh-diagram__hop"
+									d="M485,222 C530,210,566,210 610,151"
+									marker-end="url(#mesh-arrow)"
+								/>
+								<g class="how-mesh-diagram__node" transform="translate(92 192)">
+									<circle r="24"></circle>
+									<text x="0" y="-34">Node A</text>
+									<text x="0" y="5">weather</text>
+								</g>
+								<g class="how-mesh-diagram__node" transform="translate(286 178)">
+									<circle r="24"></circle>
+									<text x="0" y="-34">Node B</text>
+									<text x="0" y="5">relay</text>
+								</g>
+								<g class="how-mesh-diagram__node" transform="translate(478 197)">
+									<circle r="24"></circle>
+									<text x="0" y="-34">Node C</text>
+									<text x="0" y="5">relay</text>
+								</g>
+								<g class="how-mesh-diagram__gateway" transform="translate(600 118)">
+									<rect x="-36" y="-24" width="72" height="48" rx="12"></rect>
+									<text x="0" y="-36">Gateway</text>
+									<text x="0" y="6">home</text>
+								</g>
+							</svg>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="how-section">
+				<p class="how-section__eyebrow">3. Data journey</p>
+				<h2 class="how-section__title">How a reading gets to this site</h2>
+				<p class="how-section__text how-section__text--wide">
+					Once a node has taken a reading, the rest of the path is mostly about getting it
+					safely into one place, then turning it into a fast public website.
+				</p>
+				<div class="how-pipeline">
+					<div class="how-pipeline__step">
+						<span>01</span>
+						<h3>Readings are taken</h3>
+						<p>A node samples the local weather on the range.</p>
+					</div>
+					<div class="how-pipeline__step">
+						<span>02</span>
+						<h3>The mesh carries them</h3>
+						<p>Meshtastic relays the message across nearby nodes if needed.</p>
+					</div>
+					<div class="how-pipeline__step">
+						<span>03</span>
+						<h3>A gateway receives them</h3>
+						<p>One node at home bridges the radio mesh into the home network.</p>
+					</div>
+					<div class="how-pipeline__step">
+						<span>04</span>
+						<h3>Home Assistant stores them</h3>
+						<p>That gives the project a reliable place to keep current and past readings.</p>
+					</div>
+					<div class="how-pipeline__step">
+						<span>05</span>
+						<h3>The site is rebuilt</h3>
+						<p>A scheduled Astro build pulls the latest values and publishes static pages.</p>
+					</div>
+				</div>
+				<div class="how-diagram-card">
+					<div class="how-diagram-card__label">End-to-end flow</div>
+					<div class="how-diagram-scroll how-diagram-scroll--flow">
+						<svg
+							class="how-flow-diagram"
+							viewBox="0 0 980 220"
+							role="img"
+							aria-label="Diagram showing weather data flowing from mountain nodes to the public website"
+						>
+							<defs>
+								<marker
+									id="flow-arrow"
+									viewBox="0 0 10 10"
+									refX="8"
+									refY="5"
+									markerWidth="6"
+									markerHeight="6"
+									orient="auto-start-reverse"
+								>
+									<path d="M0,0 L10,5 L0,10 Z" fill="currentColor"></path>
+								</marker>
+							</defs>
+							<g class="how-flow-diagram__step" transform="translate(88 112)">
+								<rect x="-70" y="-42" width="140" height="84" rx="18"></rect>
+								<text x="0" y="-8">Weather</text>
+								<text x="0" y="18">node</text>
+							</g>
+							<g class="how-flow-diagram__step" transform="translate(270 112)">
+								<rect x="-70" y="-42" width="140" height="84" rx="18"></rect>
+								<text x="0" y="-8">Mesh</text>
+								<text x="0" y="18">network</text>
+							</g>
+							<g class="how-flow-diagram__step" transform="translate(452 112)">
+								<rect x="-70" y="-42" width="140" height="84" rx="18"></rect>
+								<text x="0" y="-8">Gateway</text>
+								<text x="0" y="18">at home</text>
+							</g>
+							<g class="how-flow-diagram__step" transform="translate(634 112)">
+								<rect x="-70" y="-42" width="140" height="84" rx="18"></rect>
+								<text x="0" y="-8">Home</text>
+								<text x="0" y="18">Assistant</text>
+							</g>
+							<g class="how-flow-diagram__step" transform="translate(816 112)">
+								<rect x="-70" y="-42" width="140" height="84" rx="18"></rect>
+								<text x="0" y="-8">Public</text>
+								<text x="0" y="18">site</text>
+							</g>
+							<path class="how-flow-diagram__line" d="M160,112 L200,112" marker-end="url(#flow-arrow)" />
+							<path class="how-flow-diagram__line" d="M342,112 L382,112" marker-end="url(#flow-arrow)" />
+							<path class="how-flow-diagram__line" d="M524,112 L564,112" marker-end="url(#flow-arrow)" />
+							<path class="how-flow-diagram__line" d="M706,112 L746,112" marker-end="url(#flow-arrow)" />
+							<text class="how-flow-diagram__note" x="270" y="52">long-range radio hops</text>
+							<text class="how-flow-diagram__note" x="634" y="52">stored, then fetched at build time</text>
+						</svg>
+					</div>
+				</div>
+			</section>
+
+			<section class="how-section">
+				<div class="how-section__grid">
+					<div class="how-section__copy">
+						<p class="how-section__eyebrow">4. Update process</p>
+						<h2 class="how-section__title">Why the site updates in steps</h2>
+						<p class="how-section__text">
+							This website is rebuilt every 15 to 30 minutes instead of updating every second.
+							That keeps the public site simple, fast, and reliable.
+						</p>
+						<p class="how-section__text">
+							It also means the most recent reading on the mountain may appear here a little
+							later. If the build system or home network is briefly unavailable, the last
+							successful version of the site can stay online until the next update works.
+						</p>
+					</div>
+					<div class="how-update-card">
+						<div class="how-update-card__title">A typical cycle</div>
+						<ol class="how-update-card__list">
+							<li>Nodes keep sending fresh readings through the mesh.</li>
+							<li>Home Assistant stores the latest state and history.</li>
+							<li>A scheduled build fetches that data.</li>
+							<li>The rebuilt static site is published.</li>
+							<li>Visitors load a fast page with the latest successful update.</li>
+						</ol>
+					</div>
+				</div>
+			</section>
+
+			<section class="how-section how-section--closing">
+				<p class="how-section__eyebrow">Keep in mind</p>
+				<h2 class="how-section__title">Observed conditions, not a forecast</h2>
+				<p class="how-section__text how-section__text--wide">
+					Tararua Wx is designed to show real measurements from the range for general interest
+					and trip planning context. It is not a forecast and should not be used on its own for
+					safety-critical decisions. Always check official forecasts and use your own judgment
+					before heading into the hills.
+				</p>
+			</section>
+
+			<footer class="site__footer">
+				<p>
+					<a href="/">Current conditions</a>
+					{' · '}
+					Data from observed sensor stations in the Tararua Range.
+				</p>
+				<p class="site__footer__disclaimer">
+					This page explains the general setup in visitor-friendly terms, so some technical
+					details are intentionally simplified.
+				</p>
+			</footer>
+		</main>
+	</div>
+</Layout>

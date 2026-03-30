@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { nodes } from '../nodes.config';
+import { isLiveNode, nodes } from '../nodes.config';
 import { absentSensorReading, getCurrentState, getHistory } from '../lib/hass';
 import { formatNzDateTime } from '../lib/datetime';
 import NodeCard from '../components/NodeCard.astro';
@@ -9,6 +9,10 @@ const siteBuiltAt = new Date();
 
 const nodePayloads = await Promise.all(
 	nodes.map(async (node) => {
+		if (!isLiveNode(node)) {
+			return { node };
+		}
+
 		const hasWind = Boolean(node.entities.windSpeed);
 		const [temp, humidity, pressure, wind] = await Promise.all([
 			getCurrentState(node.entities.temperature),
@@ -49,23 +53,64 @@ const nodePayloads = await Promise.all(
 		</header>
 
 		<main class="node-grid">
+			<a class="ov-card-link ov-card-link--feature" href="/how-it-works/">
+				<article class="ov-card ov-card--feature">
+					<div class="ov-card__sky ov-card__sky--feature">
+						<div class="ov-card__sky-layer ov-card__sky-layer--light ov-card__sky-layer--feature-light" />
+						<div class="ov-card__sky-layer ov-card__sky-layer--dark ov-card__sky-layer--feature-dark" />
+						<div class="ov-card__feature-copy">
+							<div class="ov-card__feature-kicker">About</div>
+							<h2 class="ov-card__feature-title">How this works</h2>
+							<p class="ov-card__feature-text">
+								See how the weather nodes, Meshtastic mesh, and scheduled site updates fit
+								together.
+							</p>
+						</div>
+						<svg
+							class="ov-card__feature-diagram"
+							viewBox="0 0 500 140"
+							preserveAspectRatio="none"
+							aria-hidden="true"
+						>
+							<path
+								class="ov-card__feature-ridge"
+								d="M0,108 C38,94 82,101 126,82 C172,62 217,62 263,84 C306,104 344,108 388,92 C430,76 462,62 500,72 L500,140 L0,140 Z"
+							/>
+							<circle class="ov-card__feature-node" cx="104" cy="80" r="5" />
+							<circle class="ov-card__feature-node" cx="255" cy="82" r="5" />
+							<circle class="ov-card__feature-node" cx="398" cy="90" r="5" />
+							<path class="ov-card__feature-signal" d="M109,79 C145,56 198,55 250,80" />
+							<path class="ov-card__feature-signal" d="M260,82 C304,60 350,62 393,89" />
+						</svg>
+					</div>
+					<div class="ov-card__data ov-card__data--feature">
+						<div class="ov-card__feature-summary">
+							<div class="ov-card__metric">
+								<span class="ov-card__metric-label">Nodes</span>
+								<span class="ov-card__metric-value">Sensors on huts, ridges, and peaks</span>
+							</div>
+							<div class="ov-card__metric">
+								<span class="ov-card__metric-label">Mesh</span>
+								<span class="ov-card__metric-value">Messages hop node-to-node across the range</span>
+							</div>
+							<div class="ov-card__metric">
+								<span class="ov-card__metric-label">Updates</span>
+								<span class="ov-card__metric-value">Published every 15 to 30 minutes</span>
+							</div>
+						</div>
+						<div class="ov-card__feature-cta">Open explainer →</div>
+					</div>
+				</article>
+			</a>
 			{
-				nodePayloads.map((p) => (
-					<NodeCard
-						node={p.node}
-						temp={p.temp}
-						humidity={p.humidity}
-						pressure={p.pressure}
-						wind={p.wind}
-						tempHistory={p.tempHistory}
-						pressureHistory={p.pressureHistory}
-					/>
-				))
+				nodePayloads.map((p) => <NodeCard {...p} />)
 			}
 		</main>
 
 		<footer class="site__footer">
 			<p>
+				<a href="/how-it-works/">How this works</a>
+				{' · '}
 				Data from observed sensor stations in the Tararua Range — not a forecast.
 			</p>
 			<p class="site__footer__disclaimer">

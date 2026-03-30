@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { nodes } from '../nodes.config';
-import type { WeatherNode } from '../nodes.config';
+import { isLiveNode, nodes } from '../nodes.config';
+import type { LiveWeatherNode } from '../nodes.config';
 import {
 	absentSensorReading,
 	buildDailyStats,
@@ -14,14 +14,14 @@ import Sparkline from '../components/Sparkline.astro';
 import HistoricalCharts from '../components/HistoricalCharts.astro';
 
 export function getStaticPaths() {
-	return nodes.map((node) => ({
+	return nodes.filter(isLiveNode).map((node) => ({
 		params: { id: node.id },
 		props: { node },
 	}));
 }
 
 interface Props {
-	node: WeatherNode;
+	node: LiveWeatherNode;
 }
 
 const { node } = Astro.props;
@@ -237,6 +237,8 @@ const mapHref = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}&zoom=13`
 		<footer class="site__footer">
 			<p>
 				<a href="/">← All locations</a>
+				{' · '}
+				<a href="/how-it-works/">How this works</a>
 				{' · '}
 				Data from observed sensor stations in the Tararua Range — not a forecast.
 			</p>

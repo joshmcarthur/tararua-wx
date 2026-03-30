@@ -201,6 +201,10 @@ body.site-body {
 	.node-grid {
 		grid-template-columns: 1fr 1fr;
 	}
+
+	.ov-card-link--feature {
+		grid-column: 1 / -1;
+	}
 }
 
 /* Overview card (linked) */
@@ -208,6 +212,10 @@ body.site-body {
 	text-decoration: none;
 	color: inherit;
 	display: block;
+}
+
+.ov-card-link--disabled {
+	cursor: default;
 }
 
 .ov-card {
@@ -224,6 +232,22 @@ body.site-body {
 	border-color: var(--border);
 }
 
+.ov-card-link--disabled .ov-card:hover {
+	border-color: var(--border-soft);
+}
+
+.ov-card--feature {
+	background:
+		radial-gradient(circle at top right, rgba(193, 127, 42, 0.12), transparent 40%),
+		var(--bg);
+}
+
+.ov-card--coming-soon {
+	background:
+		radial-gradient(circle at top right, rgba(193, 127, 42, 0.08), transparent 42%),
+		linear-gradient(180deg, color-mix(in srgb, var(--bg) 92%, var(--accent)) 0%, var(--bg) 100%);
+}
+
 @media (prefers-color-scheme: dark) {
 	.ov-card {
 		border-color: rgba(255, 255, 255, 0.08);
@@ -231,12 +255,32 @@ body.site-body {
 	.ov-card:hover {
 		border-color: rgba(255, 255, 255, 0.22);
 	}
+
+	.ov-card-link--disabled .ov-card:hover {
+		border-color: rgba(255, 255, 255, 0.08);
+	}
+
+	.ov-card--feature {
+		background:
+			radial-gradient(circle at top right, rgba(193, 127, 42, 0.14), transparent 45%),
+			rgba(255, 255, 255, 0.015);
+	}
+
+	.ov-card--coming-soon {
+		background:
+			radial-gradient(circle at top right, rgba(193, 127, 42, 0.14), transparent 45%),
+			rgba(255, 255, 255, 0.03);
+	}
 }
 
 .ov-card__sky {
 	height: 140px;
 	position: relative;
 	overflow: hidden;
+}
+
+.ov-card__sky--feature {
+	height: 196px;
 }
 
 .ov-card__sky-layer {
@@ -258,6 +302,20 @@ body.site-body {
 	}
 }
 
+.ov-card__sky-layer--feature-light {
+	background:
+		linear-gradient(180deg, rgba(193, 127, 42, 0.12) 0%, rgba(193, 127, 42, 0.02) 60%, rgba(244, 241, 234, 0.4) 100%),
+		linear-gradient(135deg, #d7ddd5 0%, #f4f1ea 45%, #ece6da 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+	.ov-card__sky-layer--feature-dark {
+		background:
+			linear-gradient(180deg, rgba(193, 127, 42, 0.08) 0%, rgba(193, 127, 42, 0) 60%, rgba(12, 15, 18, 0.4) 100%),
+			linear-gradient(160deg, #17202d 0%, #0f141a 48%, #1e2532 100%);
+	}
+}
+
 .ov-card__ridge {
 	position: absolute;
 	bottom: 0;
@@ -270,6 +328,82 @@ body.site-body {
 	bottom: 12px;
 	left: 16px;
 	z-index: 2;
+}
+
+.ov-card__feature-copy {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	padding: 1.25rem 1.25rem 1rem;
+	max-width: 24rem;
+}
+
+.ov-card__feature-kicker {
+	font-family: var(--font-mono);
+	font-size: 0.68rem;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--accent);
+}
+
+.ov-card__status {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.28rem 0.55rem;
+	margin-bottom: 0.7rem;
+	border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--bg) 58%, transparent);
+	font-family: var(--font-mono);
+	font-size: 0.66rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--accent);
+}
+
+.ov-card__feature-title {
+	margin: 0.45rem 0 0;
+	font-family: var(--font-display);
+	font-weight: 600;
+	font-size: clamp(2rem, 4vw, 3rem);
+	line-height: 0.95;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+}
+
+.ov-card__feature-text {
+	margin: 0.85rem 0 0;
+	max-width: 21rem;
+	font-size: 0.98rem;
+	line-height: 1.55;
+	color: var(--muted-strong);
+}
+
+.ov-card__feature-diagram {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	width: min(55%, 22rem);
+	height: auto;
+	color: var(--accent);
+}
+
+.ov-card__feature-ridge {
+	fill: color-mix(in srgb, var(--ridge) 78%, var(--bg));
+	opacity: 0.85;
+}
+
+.ov-card__feature-node {
+	fill: currentColor;
+}
+
+.ov-card__feature-signal {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.5;
+	stroke-linecap: round;
+	stroke-dasharray: 6 8;
 }
 
 .ov-card__name {
@@ -296,6 +430,23 @@ body.site-body {
 	.ov-card__elev {
 		color: rgba(255, 255, 255, 0.3);
 	}
+	.ov-card__feature-text {
+		color: rgba(255, 255, 255, 0.68);
+	}
+	.ov-card__feature-ridge {
+		fill: rgba(193, 127, 42, 0.2);
+	}
+	.ov-card__coming-copy {
+		color: rgba(255, 255, 255, 0.72);
+	}
+	.ov-card__coming-meta {
+		border-top-color: rgba(255, 255, 255, 0.08);
+		color: rgba(255, 255, 255, 0.34);
+	}
+	.ov-card__status {
+		border-color: rgba(193, 127, 42, 0.28);
+		background: rgba(12, 15, 18, 0.24);
+	}
 }
 
 .ov-card__data {
@@ -303,6 +454,55 @@ body.site-body {
 	display: flex;
 	align-items: flex-end;
 	gap: 1rem;
+}
+
+.ov-card__data--feature {
+	align-items: center;
+	justify-content: space-between;
+}
+
+.ov-card__data--coming-soon {
+	display: grid;
+	gap: 0.8rem;
+	align-items: start;
+}
+
+.ov-card__feature-summary {
+	flex: 1;
+	display: grid;
+	gap: 0.45rem;
+}
+
+.ov-card__feature-cta {
+	flex-shrink: 0;
+	padding-left: 1rem;
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--accent);
+}
+
+.ov-card__coming-copy {
+	margin: 0;
+	font-size: 1rem;
+	line-height: 1.55;
+	color: var(--muted-strong);
+}
+
+.ov-card__coming-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 0.32rem;
+	padding-top: 0.8rem;
+	border-top: 1px solid var(--border-soft);
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--label-uppercase);
 }
 
 .ov-card__temp {
@@ -965,4 +1165,493 @@ body.site-body {
 
 .hist-section--empty .hist-chart__empty {
 	padding: 0.5rem 0;
+}
+
+/* How this works page */
+.how-shell {
+	max-width: 72rem;
+}
+
+.how-hero {
+	position: relative;
+	padding: 2rem 0 0;
+	border-bottom: 1px solid var(--border);
+}
+
+.how-hero__topline {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+}
+
+.how-hero__back {
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--ridge);
+	text-decoration: none;
+}
+
+.how-hero__back:hover {
+	color: var(--accent);
+}
+
+.how-hero__body {
+	max-width: 42rem;
+	padding: 2.25rem 0 1.5rem;
+}
+
+.how-hero__eyebrow,
+.how-section__eyebrow {
+	margin: 0 0 0.6rem;
+	font-family: var(--font-mono);
+	font-size: 0.68rem;
+	font-weight: 500;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--accent);
+}
+
+.how-hero__title,
+.how-section__title {
+	margin: 0;
+	font-family: var(--font-display);
+	font-weight: 500;
+	line-height: 0.98;
+	letter-spacing: 0.01em;
+	text-transform: uppercase;
+}
+
+.how-hero__title {
+	font-size: clamp(2.9rem, 7vw, 5.8rem);
+	max-width: 10ch;
+}
+
+.how-hero__lede {
+	margin: 1rem 0 0;
+	max-width: 40rem;
+	font-size: 1.08rem;
+	line-height: 1.65;
+	color: var(--muted-strong);
+}
+
+.how-hero__ridge {
+	overflow: hidden;
+	border-top: 1px solid var(--border-soft);
+}
+
+.how-hero__ridge svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	color: var(--accent);
+}
+
+.how-hero__skyline--far {
+	fill: color-mix(in srgb, var(--ridge) 55%, var(--bg));
+	opacity: 0.45;
+}
+
+.how-hero__skyline--near {
+	fill: color-mix(in srgb, var(--ridge) 82%, var(--bg));
+}
+
+.how-hero__node-dot {
+	fill: currentColor;
+}
+
+.how-hero__signal {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-dasharray: 7 8;
+	opacity: 0.8;
+}
+
+.how-main {
+	padding: 1rem 0 0;
+}
+
+.how-section {
+	padding: 2rem 0 2.25rem;
+	border-bottom: 1px solid var(--border-soft);
+}
+
+.how-section--intro {
+	padding-top: 1.75rem;
+}
+
+.how-section--closing {
+	border-bottom: 0;
+}
+
+.how-section__lead {
+	max-width: 42rem;
+}
+
+.how-section__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+	gap: 1.5rem;
+	align-items: start;
+}
+
+.how-section__copy {
+	max-width: 38rem;
+}
+
+.how-section__title {
+	font-size: clamp(2rem, 4vw, 3.4rem);
+	max-width: 13ch;
+}
+
+.how-section__text {
+	margin: 0.9rem 0 0;
+	font-size: 1rem;
+	line-height: 1.7;
+	color: var(--muted-strong);
+}
+
+.how-section__text--wide {
+	max-width: 48rem;
+}
+
+.how-summary-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem;
+	margin-top: 1.5rem;
+}
+
+.how-summary-card,
+.how-node-card,
+.how-diagram-card,
+.how-update-card {
+	background: color-mix(in srgb, var(--bg) 90%, white 10%);
+	border: 1px solid var(--border-soft);
+	border-radius: 1rem;
+	box-shadow: 0 16px 40px rgba(0, 0, 0, 0.04);
+}
+
+.how-summary-card {
+	padding: 1.15rem 1.15rem 1.25rem;
+}
+
+.how-summary-card h3,
+.how-node-part h3,
+.how-pipeline__step h3,
+.how-update-card__title {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+.how-summary-card p,
+.how-node-part p,
+.how-pipeline__step p {
+	margin: 0.55rem 0 0;
+	color: var(--muted-strong);
+	line-height: 1.6;
+}
+
+.how-node-card {
+	padding: 1.25rem;
+}
+
+.how-node-card__heading,
+.how-diagram-card__label {
+	font-family: var(--font-mono);
+	font-size: 0.68rem;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--label-uppercase);
+}
+
+.how-node-card__body {
+	display: grid;
+	gap: 1rem;
+	margin-top: 1rem;
+}
+
+.how-node-part {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0.85rem;
+	align-items: start;
+}
+
+.how-node-part__icon {
+	display: grid;
+	place-items: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: 999px;
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+	color: var(--accent);
+}
+
+.how-diagram-card {
+	padding: 1.1rem 1.1rem 1.25rem;
+}
+
+.how-mesh-diagram,
+.how-flow-diagram {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin-top: 0.9rem;
+}
+
+.how-diagram-scroll {
+	margin-top: 0.9rem;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+.how-diagram-scroll .how-mesh-diagram,
+.how-diagram-scroll .how-flow-diagram {
+	margin-top: 0;
+}
+
+.how-mesh-diagram {
+	color: var(--accent);
+}
+
+.how-mesh-diagram__ridge {
+	fill: color-mix(in srgb, var(--ridge) 72%, var(--bg));
+	opacity: 0.22;
+}
+
+.how-mesh-diagram__hop {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 3;
+	stroke-linecap: round;
+	stroke-dasharray: 8 8;
+}
+
+.how-mesh-diagram__node circle,
+.how-flow-diagram__step rect,
+.how-mesh-diagram__gateway rect {
+	fill: color-mix(in srgb, var(--bg) 88%, white 12%);
+	stroke: var(--border);
+	stroke-width: 1.5;
+}
+
+.how-mesh-diagram__node text,
+.how-mesh-diagram__gateway text,
+.how-flow-diagram__step text,
+.how-flow-diagram__note {
+	text-anchor: middle;
+	font-family: var(--font-mono);
+}
+
+.how-mesh-diagram__node text:first-of-type,
+.how-mesh-diagram__gateway text:first-of-type {
+	font-size: 14px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	fill: var(--ink);
+}
+
+.how-mesh-diagram__node text:last-of-type,
+.how-mesh-diagram__gateway text:last-of-type,
+.how-flow-diagram__step text {
+	font-size: 13px;
+	fill: var(--muted-strong);
+}
+
+.how-flow-diagram {
+	color: var(--accent);
+}
+
+.how-flow-diagram__line {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 3;
+	stroke-linecap: round;
+}
+
+.how-flow-diagram__step text:first-of-type {
+	font-size: 15px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	fill: var(--ink);
+}
+
+.how-flow-diagram__step text:last-of-type {
+	font-size: 14px;
+	fill: var(--muted-strong);
+}
+
+.how-flow-diagram__note {
+	font-size: 12px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	fill: var(--label-uppercase);
+}
+
+.how-pipeline {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 0.9rem;
+	margin: 1.5rem 0 1rem;
+}
+
+.how-pipeline__step {
+	position: relative;
+	padding: 1rem 1rem 1.1rem;
+	border-radius: 1rem;
+	border: 1px solid var(--border-soft);
+	background: linear-gradient(
+		180deg,
+		color-mix(in srgb, var(--bg) 94%, white 6%) 0%,
+		color-mix(in srgb, var(--bg) 100%, white 0%) 100%
+	);
+}
+
+.how-pipeline__step span {
+	display: inline-block;
+	margin-bottom: 0.75rem;
+	font-family: var(--font-mono);
+	font-size: 0.7rem;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--accent);
+}
+
+.how-update-card {
+	padding: 1.25rem;
+}
+
+.how-update-card__list {
+	margin: 1rem 0 0;
+	padding-left: 1.1rem;
+	color: var(--muted-strong);
+}
+
+.how-update-card__list li + li {
+	margin-top: 0.7rem;
+}
+
+@media (max-width: 60rem) {
+	.how-summary-grid,
+	.how-pipeline {
+		grid-template-columns: 1fr;
+	}
+
+	.how-section__grid {
+		grid-template-columns: 1fr;
+	}
+
+	.how-flow-diagram {
+		min-height: 13rem;
+	}
+}
+
+@media (max-width: 42rem) {
+	.how-diagram-scroll--mesh .how-mesh-diagram {
+		min-width: 34rem;
+	}
+
+	.how-diagram-scroll--flow .how-flow-diagram {
+		min-width: 56rem;
+	}
+}
+
+@media (max-width: 46rem) {
+	.ov-header {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.how-hero__topline {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.how-hero__body {
+		padding-top: 1.5rem;
+	}
+
+	.how-hero__title,
+	.how-section__title {
+		max-width: none;
+	}
+
+	.how-diagram-card,
+	.how-node-card,
+	.how-update-card,
+	.how-summary-card,
+	.how-pipeline__step {
+		border-radius: 0.85rem;
+	}
+
+	.ov-card__sky--feature {
+		height: auto;
+		min-height: 13rem;
+	}
+
+	.ov-card__feature-copy {
+		position: relative;
+		padding-bottom: 5.25rem;
+		max-width: none;
+	}
+
+	.ov-card__feature-diagram {
+		width: 100%;
+		max-width: 19rem;
+	}
+
+	.ov-card__data--feature {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.ov-card__feature-cta {
+		padding-left: 0;
+		padding-top: 0.4rem;
+	}
+}
+
+@media (prefers-color-scheme: dark) {
+	.how-hero__skyline--far {
+		fill: color-mix(in srgb, var(--accent) 28%, #1a1e2e);
+		opacity: 0.55;
+	}
+
+	.how-hero__skyline--near {
+		fill: color-mix(in srgb, var(--accent) 18%, #0c0f12);
+	}
+
+	.how-summary-card,
+	.how-node-card,
+	.how-diagram-card,
+	.how-update-card,
+	.how-pipeline__step {
+		background: rgba(255, 255, 255, 0.025);
+		box-shadow: none;
+	}
+
+	.how-node-card__heading,
+	.how-diagram-card__label,
+	.how-flow-diagram__note {
+		color: rgba(255, 255, 255, 0.35);
+	}
+
+	.how-mesh-diagram__ridge {
+		fill: rgba(193, 127, 42, 0.14);
+	}
+
+	.how-mesh-diagram__node circle,
+	.how-flow-diagram__step rect,
+	.how-mesh-diagram__gateway rect {
+		fill: rgba(255, 255, 255, 0.04);
+		stroke: rgba(255, 255, 255, 0.1);
+	}
 }

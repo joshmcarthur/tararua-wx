@@ -1,10 +1,10 @@
 ---
 import type { SensorReading } from '../lib/ha-types';
-import type { WeatherNode } from '../nodes.config';
+import type { LiveWeatherNode } from '../nodes.config';
 import { formatNzDateTime } from '../lib/datetime';
 
 interface Props {
-	node: WeatherNode;
+	node: LiveWeatherNode;
 	temp: SensorReading;
 	updatedAt: Date;
 }

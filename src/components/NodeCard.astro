@@ -1,10 +1,10 @@
 ---
 import type { HistoryPoint, SensorReading } from '../lib/ha-types';
-import type { WeatherNode } from '../nodes.config';
+import type { ComingSoonNode, LiveWeatherNode, WeatherNode } from '../nodes.config';
 import Sparkline from './Sparkline.astro';
 
-interface Props {
-	node: WeatherNode;
+interface LiveProps {
+	node: LiveWeatherNode;
 	temp: SensorReading;
 	humidity: SensorReading;
 	pressure: SensorReading;
@@ -14,13 +14,25 @@ interface Props {
 	pressureHistory: HistoryPoint[];
 }
 
-const { node, temp, humidity, pressure, wind, tempHistory, pressureHistory } =
-	Astro.props;
+interface ComingSoonProps {
+	node: ComingSoonNode;
+}
+
+type Props = LiveProps | ComingSoonProps;
+
+const props = Astro.props as Props;
+const { node } = props;
+const isComingSoon = node.status === 'coming-soon';
+const liveProps = isComingSoon ? null : (props as LiveProps);
+const summary = isComingSoon
+	? (node.summary ?? 'Readings will appear here once this node goes live.')
+	: null;
 
 function fmt(v: number, digits = 1): string {
 	return v.toFixed(digits);
 }
 
+const wind = liveProps?.wind;
 const windDisplay =
 	wind &&
 	Number.isFinite(wind.value) &&
@@ -31,70 +43,112 @@ const windDisplay =
 			: null;
 ---
 
-<a class="ov-card-link" href={`/${node.id}/`}>
-	<article class="ov-card">
-		<div class="ov-card__sky">
-			<div
-				class="ov-card__sky-layer ov-card__sky-layer--light"
-				style={`background: ${node.skyGradient.light}`}
-			/>
-			<div
-				class="ov-card__sky-layer ov-card__sky-layer--dark"
-				style={`background: ${node.skyGradient.dark}`}
-			/>
-			<div class="ov-card__info">
-				<div class="ov-card__name">{node.name}</div>
-				<div class="ov-card__elev">{node.elevation}m</div>
+{isComingSoon ? (
+	<div class="ov-card-link ov-card-link--disabled" aria-disabled="true">
+		<article class="ov-card ov-card--coming-soon">
+			<div class="ov-card__sky">
+				<div
+					class="ov-card__sky-layer ov-card__sky-layer--light"
+					style={`background: ${node.skyGradient.light}`}
+				/>
+				<div
+					class="ov-card__sky-layer ov-card__sky-layer--dark"
+					style={`background: ${node.skyGradient.dark}`}
+				/>
+				<div class="ov-card__info">
+					<div class="ov-card__status">Coming soon</div>
+					<div class="ov-card__name">{node.name}</div>
+					<div class="ov-card__elev">{node.elevation}m</div>
+				</div>
+				<svg
+					class="ov-card__ridge"
+					viewBox="0 0 500 50"
+					preserveAspectRatio="none"
+					width="100%"
+					height="50"
+					aria-hidden="true"
+				>
+					<path d={node.ridgePath} fill="var(--bg)" />
+				</svg>
 			</div>
-			<svg
-				class="ov-card__ridge"
-				viewBox="0 0 500 50"
-				preserveAspectRatio="none"
-				width="100%"
-				height="50"
-				aria-hidden="true"
-			>
-				<path d={node.ridgePath} fill="var(--bg)" />
-			</svg>
-		</div>
-		<div class="ov-card__data">
-			<div>
-				<div class="ov-card__temp">
-					{fmt(temp.value)}{temp.unit && <span class="ov-card__temp-unit">{temp.unit}</span>}
+			<div class="ov-card__data ov-card__data--coming-soon">
+				<p class="ov-card__coming-copy">{summary}</p>
+				<div class="ov-card__coming-meta">
+					<span>Node not live yet</span>
+					<span>Details will appear after first readings</span>
 				</div>
 			</div>
-			<div class="ov-card__secondary">
-				<div class="ov-card__metric">
-					<span class="ov-card__metric-label">Humidity</span>
-					<span class="ov-card__metric-value">
-						{fmt(humidity.value, 0)}
-						{humidity.unit}
-					</span>
+		</article>
+	</div>
+) : (
+	<a class="ov-card-link" href={`/${node.id}/`}>
+		<article class="ov-card">
+			<div class="ov-card__sky">
+				<div
+					class="ov-card__sky-layer ov-card__sky-layer--light"
+					style={`background: ${node.skyGradient.light}`}
+				/>
+				<div
+					class="ov-card__sky-layer ov-card__sky-layer--dark"
+					style={`background: ${node.skyGradient.dark}`}
+				/>
+				<div class="ov-card__info">
+					<div class="ov-card__name">{node.name}</div>
+					<div class="ov-card__elev">{node.elevation}m</div>
 				</div>
-				<div class="ov-card__metric">
-					<span class="ov-card__metric-label">Pressure</span>
-					<span class="ov-card__metric-value">
-						{fmt(pressure.value, 1)}
-						{pressure.unit ? ` ${pressure.unit}` : ''}
-					</span>
-				</div>
-				{windDisplay !== null ? (
-					<div class="ov-card__metric">
-						<span class="ov-card__metric-label">Wind</span>
-						<span class="ov-card__metric-value">{windDisplay}</span>
+				<svg
+					class="ov-card__ridge"
+					viewBox="0 0 500 50"
+					preserveAspectRatio="none"
+					width="100%"
+					height="50"
+					aria-hidden="true"
+				>
+					<path d={node.ridgePath} fill="var(--bg)" />
+				</svg>
+			</div>
+			<div class="ov-card__data">
+				<div>
+					<div class="ov-card__temp">
+						{fmt(liveProps!.temp.value)}
+						{liveProps!.temp.unit && (
+							<span class="ov-card__temp-unit">{liveProps!.temp.unit}</span>
+						)}
 					</div>
-				) : null}
-				<div class="ov-card__spark">
-					<Sparkline
-						label="Temperature"
-						unit={temp.unit}
-						points={tempHistory}
-						variant="compact"
-						uid={`${node.id}-temp`}
-						chartKind="overview"
-					/>
+				</div>
+				<div class="ov-card__secondary">
+					<div class="ov-card__metric">
+						<span class="ov-card__metric-label">Humidity</span>
+						<span class="ov-card__metric-value">
+							{fmt(liveProps!.humidity.value, 0)}
+							{liveProps!.humidity.unit}
+						</span>
+					</div>
+					<div class="ov-card__metric">
+						<span class="ov-card__metric-label">Pressure</span>
+						<span class="ov-card__metric-value">
+							{fmt(liveProps!.pressure.value, 1)}
+							{liveProps!.pressure.unit ? ` ${liveProps!.pressure.unit}` : ''}
+						</span>
+					</div>
+					{windDisplay !== null ? (
+						<div class="ov-card__metric">
+							<span class="ov-card__metric-label">Wind</span>
+							<span class="ov-card__metric-value">{windDisplay}</span>
+						</div>
+					) : null}
+					<div class="ov-card__spark">
+						<Sparkline
+							label="Temperature"
+							unit={liveProps!.temp.unit}
+							points={liveProps!.tempHistory}
+							variant="compact"
+							uid={`${node.id}-temp`}
+							chartKind="overview"
+						/>
+					</div>
 				</div>
 			</div>
-		</div>
-	</article>
-</a>
+		</article>
+	</a>
+)}
