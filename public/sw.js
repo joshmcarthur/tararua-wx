@@ -3,12 +3,12 @@
  * Tararua Wx Service Worker
  *
  * Strategy summary:
- * - Navigations / HTML (same-origin): stale-while-revalidate
+ * - Navigations / HTML (same-origin): network-first with cached fallback
  * - Astro build assets (/_astro/*): cache-first
  * - Other same-origin static assets (icons/manifest/etc): stale-while-revalidate
  */
 
-const SW_VERSION = 'tarawx-v1';
+const SW_VERSION = 'tarawx-v2';
 
 const CACHE_PAGES = `${SW_VERSION}:pages`;
 const CACHE_ASSETS = `${SW_VERSION}:assets`;
@@ -65,31 +65,26 @@ function isStaticAsset(url) {
 	);
 }
 
-async function staleWhileRevalidateHtml(request) {
+async function networkFirstHtml(request) {
 	const cache = await caches.open(CACHE_PAGES);
-	const cached = await cache.match(request, { ignoreSearch: false });
-
-	const fetchAndUpdate = async () => {
-		try {
-			const fresh = await fetch(request);
-			if (fresh && fresh.ok) {
-				await cache.put(request, fresh.clone());
-			}
-			return fresh;
-		} catch (err) {
-			// Network failed; fall back to cached if we have it.
-			if (cached) return cached;
-			throw err;
+	try {
+		const fresh = await fetch(request);
+		if (fresh && fresh.ok) {
+			await cache.put(request, fresh.clone());
 		}
-	};
+		return fresh;
+	} catch (err) {
+		const cached = await cache.match(request, { ignoreSearch: false });
+		if (cached) return cached;
 
-	if (!cached) {
-		return fetchAndUpdate();
+		// As a last resort, return the cached homepage for offline app launches.
+		if (isNavigationRequest(request)) {
+			const cachedRoot = await cache.match('/', { ignoreSearch: false });
+			if (cachedRoot) return cachedRoot;
+		}
+
+		throw err;
 	}
-
-	// Normal SWR: respond immediately, revalidate in background.
-	void fetchAndUpdate();
-	return cached;
 }
 
 async function staleWhileRevalidateAsset(request) {
@@ -157,9 +152,9 @@ self.addEventListener('fetch', (event) => {
 	// Only handle same-origin requests beyond this point.
 	if (!isSameOrigin(url)) return;
 
-	// Navigations and same-origin HTML: SWR.
+	// Navigations and same-origin HTML: network-first keeps documents fresh.
 	if (looksLikeHtml(request, url)) {
-		event.respondWith(staleWhileRevalidateHtml(request));
+		event.respondWith(networkFirstHtml(request));
 		return;
 	}
 
