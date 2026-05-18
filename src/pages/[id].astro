@@ -12,6 +12,7 @@ import {
 import RidgeHero from '../components/RidgeHero.astro';
 import Sparkline from '../components/Sparkline.astro';
 import HistoricalCharts from '../components/HistoricalCharts.astro';
+import { fmt } from '../lib/numeric';
 
 export function getStaticPaths() {
 	return nodes.filter(isLiveNode).map((node) => ({
@@ -27,11 +28,12 @@ interface Props {
 const { node } = Astro.props;
 
 const hasWind = Boolean(node.entities.windSpeed);
+const hasHumidity = Boolean(node.entities.humidity);
 const builtAt = new Date();
 
 const [temp, humidity, pressure, wind] = await Promise.all([
 	getCurrentState(node.entities.temperature),
-	getCurrentState(node.entities.humidity),
+	hasHumidity ? getCurrentState(node.entities.humidity) : Promise.resolve(absentSensorReading()),
 	getCurrentState(node.entities.pressure),
 	hasWind && node.entities.windSpeed
 		? getCurrentState(node.entities.windSpeed)
@@ -56,7 +58,7 @@ const [
 ] = await Promise.all([
 	getHistory(node.entities.temperature, 8760),
 	getHistory(node.entities.pressure, 8760),
-	getHistory(node.entities.humidity, 8760),
+	hasHumidity ? getHistory(node.entities.humidity, 8760) : Promise.resolve([]),
 	hasWind && node.entities.windSpeed
 		? getHistory(node.entities.windSpeed, 8760)
 		: Promise.resolve([]),
@@ -74,10 +76,6 @@ const dailyStats = buildDailyStats({
 	...(hasWind ? { windHistory: windHistoryYear } : {}),
 });
 const historicalSummary = summarizeDailyHistory(dailyStats, builtAt);
-
-function fmt(v: number, digits = 1): string {
-	return v.toFixed(digits);
-}
 
 const tempVals = tempHistory.map((p) => p.value);
 let tMin = temp.value;

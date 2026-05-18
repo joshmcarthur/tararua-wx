@@ -2,6 +2,7 @@
 import type { HistoryPoint, SensorReading } from '../lib/ha-types';
 import type { ComingSoonNode, LiveWeatherNode, WeatherNode } from '../nodes.config';
 import Sparkline from './Sparkline.astro';
+import { fmt } from '../lib/numeric';
 
 interface LiveProps {
 	node: LiveWeatherNode;
@@ -28,9 +29,6 @@ const summary = isComingSoon
 	? (node.summary ?? 'Readings will appear here once this node goes live.')
 	: null;
 
-function fmt(v: number, digits = 1): string {
-	return v.toFixed(digits);
-}
 
 const wind = liveProps?.wind;
 const windDisplay =

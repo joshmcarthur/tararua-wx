@@ -14,13 +14,12 @@ const nodePayloads = await Promise.all(
 		}
 
 		const hasWind = Boolean(node.entities.windSpeed);
+		const hasHumidity = Boolean(node.entities.humidity);
 		const [temp, humidity, pressure, wind] = await Promise.all([
 			getCurrentState(node.entities.temperature),
-			getCurrentState(node.entities.humidity),
+			hasHumidity ? getCurrentState(node.entities.humidity) : Promise.resolve(absentSensorReading()),
 			getCurrentState(node.entities.pressure),
-			hasWind && node.entities.windSpeed
-				? getCurrentState(node.entities.windSpeed)
-				: Promise.resolve(absentSensorReading()),
+			hasWind ? getCurrentState(node.entities.windSpeed) : Promise.resolve(absentSensorReading()),
 		]);
 		const [tempHistory, pressureHistory] = await Promise.all([
 			getHistory(node.entities.temperature, 24),
