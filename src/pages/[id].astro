@@ -2,13 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import { isLiveNode, nodes } from '../nodes.config';
 import type { LiveWeatherNode } from '../nodes.config';
-import {
-	absentSensorReading,
-	buildDailyStats,
-	getCurrentState,
-	getHistory,
-	summarizeDailyHistory,
-} from '../lib/hass';
+import { buildDailyStats, summarizeDailyHistory } from '../lib/hass';
+import { getCurrentState, getHistory } from '../lib/meshmonitor';
 import RidgeHero from '../components/RidgeHero.astro';
 import Sparkline from '../components/Sparkline.astro';
 import HistoricalCharts from '../components/HistoricalCharts.astro';
@@ -27,26 +22,15 @@ interface Props {
 
 const { node } = Astro.props;
 
-const hasWind = Boolean(node.entities.windSpeed);
-const hasHumidity = Boolean(node.entities.humidity);
+const hasWind = Boolean(node.fields.windSpeed);
 const builtAt = new Date();
 
 const [temp, humidity, pressure, wind] = await Promise.all([
-	getCurrentState(node.entities.temperature),
-	hasHumidity ? getCurrentState(node.entities.humidity) : Promise.resolve(absentSensorReading()),
-	getCurrentState(node.entities.pressure),
-	hasWind && node.entities.windSpeed
-		? getCurrentState(node.entities.windSpeed)
-		: Promise.resolve(absentSensorReading()),
+	getCurrentState(node, 'temperature'),
+	getCurrentState(node, 'humidity'),
+	getCurrentState(node, 'pressure'),
+	getCurrentState(node, 'windSpeed'),
 ]);
-const updatedAt =
-	(node.updatedAtEntity ?? 'temperature') === 'temperature'
-		? temp.lastUpdated
-		: (node.updatedAtEntity ?? 'temperature') === 'humidity'
-			? humidity.lastUpdated
-			: (node.updatedAtEntity ?? 'temperature') === 'pressure'
-				? pressure.lastUpdated
-				: wind.lastUpdated;
 const hourMs = 60 * 60 * 1000;
 const day24hStart = new Date(builtAt.getTime() - 24 * hourMs);
 
@@ -56,12 +40,10 @@ const [
 	humidityHistoryYear,
 	windHistoryYear,
 ] = await Promise.all([
-	getHistory(node.entities.temperature, 8760),
-	getHistory(node.entities.pressure, 8760),
-	hasHumidity ? getHistory(node.entities.humidity, 8760) : Promise.resolve([]),
-	hasWind && node.entities.windSpeed
-		? getHistory(node.entities.windSpeed, 8760)
-		: Promise.resolve([]),
+	getHistory(node, 'temperature', 8760),
+	getHistory(node, 'pressure', 8760),
+	getHistory(node, 'humidity', 8760),
+	getHistory(node, 'windSpeed', 8760),
 ]);
 
 const tempHistory = tempHistoryYear.filter((p) => p.timestamp >= day24hStart);
@@ -99,10 +81,10 @@ if (pressVals.length >= 1) {
 	pMax = Math.max(...pressVals, pressure.value);
 }
 
-const humidityBar = Math.min(100, Math.max(0, humidity.value));
+const humidityBar = Math.min(100, Math.max(0, humidity.value || 0));
 const pressureBar = Math.min(
 	100,
-	Math.max(0, ((pressure.value - 960) / (1040 - 960)) * 100),
+	Math.max(0, ((pressure.value - 960) / (1040 - 960)) * 100 || 0),
 );
 const windBar = hasWind
 	? Math.min(100, Math.max(0, wind.value))
@@ -113,7 +95,7 @@ const mapHref = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}&zoom=13`
 ---
 
 <Layout title={`${node.name} — Tararua Wx`}>
-	<RidgeHero node={node} temp={temp} updatedAt={updatedAt} />
+	<RidgeHero node={node} temp={temp} updatedAt={temp.lastUpdated} />
 
 	<div class="site-shell">
 		<div class="dt-readings">
