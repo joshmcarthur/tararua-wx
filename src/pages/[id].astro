@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { isLiveNode, nodes } from '../nodes.config';
 import type { LiveWeatherNode } from '../nodes.config';
-import { buildDailyStats, summarizeDailyHistory } from '../lib/hass';
+import { buildDailyStats, summarizeDailyHistory } from '../lib/daily-stats';
 import { getCurrentState, getHistory } from '../lib/meshmonitor';
 import RidgeHero from '../components/RidgeHero.astro';
 import Sparkline from '../components/Sparkline.astro';
