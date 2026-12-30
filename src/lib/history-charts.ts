@@ -2,7 +2,7 @@
  * Build-time SVG path helpers for historical daily charts (detail page).
  */
 
-import type { DailyStats } from './ha-types';
+import type { DailyStats } from './weather-types';
 
 export const HIST_CHART_W = 400;
 export const HIST_CHART_H = 80;

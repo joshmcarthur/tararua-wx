@@ -2,7 +2,7 @@ import type {
 	HistoryPoint,
 	MeshMessage,
 	SensorReading,
-} from './ha-types';
+} from './weather-types';
 import { isLiveNode, nodes } from '../nodes.config.ts';
 import type { LiveWeatherNode, NodeFields } from '../nodes.config.ts';
 import { getFixtureMessages } from './fixtures.ts';
