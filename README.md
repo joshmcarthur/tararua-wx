@@ -4,7 +4,7 @@ A public weather dashboard showing real-time and historical conditions from sens
 
 *Wx: meteorology shorthand for weather.*
 
-Data is collected by [Meshtastic](https://meshtastic.org/) hardware running environmental sensor modules, relayed via MQTT to Home Assistant, and published as a fully static site rebuilt every 15–30 minutes.
+Data is collected by [MeshCore](https://github.com/meshcore-dev/MeshCore) sensor nodes, stored by [MeshMonitor](https://github.com/Yeraze/meshmonitor), and published as a fully static site rebuilt every 15–30 minutes.
 
 ## What it shows
 
@@ -27,13 +27,10 @@ The dashboard displays current conditions alongside trend charts and historical 
 ## Architecture overview
 
 ```
-Meshtastic nodes (huts/peaks)
+MeshCore nodes (huts/peaks)
         │  LoRa mesh
         ▼
-  Gateway node (home)
-        │  MQTT
-        ▼
-  Home Assistant
+  MeshMonitor (home)
         │  REST API (local network, build time)
         ▼
   Astro build (cron, every 15–30 min)
@@ -51,10 +48,10 @@ See [`docs/architecture.md`](docs/architecture.md) for full details.
 cp .env.example .env
 npm install
 npm run dev      # http://localhost:4321
-npm run build    # static output in dist/ (uses fixtures unless HASS_* are set)
+npm run build    # static output in dist/ (uses fixtures unless MESHMONITOR_* are set)
 ```
 
-With real Home Assistant, set `HASS_URL`, `HASS_TOKEN` in `.env` before building.
+To use real readings, set `MESHMONITOR_URL` and `MESHMONITOR_TOKEN` in `.env` before building. Run the tests with `node --test src/lib/`.
 
 ## Offline + PWA behavior
 
@@ -72,16 +69,16 @@ Notes:
 
 | Layer | Technology |
 |---|---|
-| Sensor mesh | Meshtastic (LoRa) |
-| Data ingestion | MQTT → Home Assistant |
+| Sensor mesh | MeshCore (LoRa) |
+| Data ingestion | MeshMonitor |
 | Site framework | [Astro](https://astro.build) |
-| Data at build time | Home Assistant REST API |
+| Data at build time | MeshMonitor REST API |
 | Hosting | Home server or static CDN (GitHub Pages / Cloudflare Pages) |
 
 ## Docs
 
 - [Architecture](docs/architecture.md) — data flow, design decisions, component overview
-- [Data sources](docs/data-sources.md) — Meshtastic setup, MQTT, Home Assistant entities
+- [Data sources](docs/data-sources.md) — beacon format, MeshMonitor API, node mapping
 - [Deployment](docs/deployment.md) — build process, cron setup, hosting options
 
 ## Node locations

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Tararua Wx is a **build-time static site**. There is no live backend serving the public site — all data is fetched from Home Assistant at build time, embedded into the generated HTML and JSON, and the result is served as plain static files.
+Tararua Wx is a **build-time static site**. There is no live backend serving the public site — all data is fetched from MeshMonitor at build time, embedded into the generated HTML and JSON, and the result is served as plain static files.
 
 This keeps the public surface area minimal (no API to attack, no database, no secrets in production) and makes the site extremely fast and low-bandwidth.
 
@@ -16,12 +16,8 @@ This keeps the public surface area minimal (no API to attack, no database, no se
 │                    LoRa mesh                         │
 └──────────────────────┬──────────────────────────────┘
                        │
-                  [Gateway node]
-                  (home network)
-                       │ MQTT
-                       ▼
-              [Home Assistant]
-              (local network)
+                 [MeshMonitor]
+                 (home network)
                        │ REST API
                        │ (build time only, local)
                        ▼
@@ -37,27 +33,21 @@ This keeps the public surface area minimal (no API to attack, no database, no se
 
 ### Data is pulled at build time, not at request time
 
-The Astro site fetches data from Home Assistant's REST API **during the build**, not when a visitor loads the page. This means:
+The Astro site fetches data from MeshMonitor's REST API **during the build**, not when a visitor loads the page. This means:
 
-- Home Assistant never needs to be exposed to the public internet
+- MeshMonitor never needs to be exposed to the public internet
 - The public site is plain static files with no runtime dependencies
-- If Home Assistant or the home server is temporarily offline, the last successful build remains live
+- If MeshMonitor or the home server is temporarily offline, the last successful build remains live
 
 A cron job on the home server triggers a rebuild every 15–30 minutes, keeping the published data reasonably fresh for trip planning.
 
-### Home Assistant as the data hub
+### MeshMonitor as the data store
 
-Rather than subscribing directly to MQTT, the Astro build queries Home Assistant's REST API. Home Assistant already handles:
-
-- Receiving Meshtastic telemetry via MQTT
-- Storing historical state for all sensor entities
-- Providing a well-documented, stable API for current state and history
-
-This avoids reinventing data storage and keeps the project lightweight.
+The Astro build queries MeshMonitor directly. MeshMonitor already receives the MeshCore messages, stores them, and provides a REST API for reading them back. This avoids reinventing data storage and keeps the project lightweight.
 
 ### Designed to grow
 
-The node configuration is data-driven rather than hardcoded. Adding a new Meshtastic node and its corresponding Home Assistant entities should automatically surface a new location card on the dashboard without requiring template changes.
+The node configuration is data-driven rather than hardcoded. Adding a node to `src/nodes.config.ts` surfaces a new location card on the dashboard without template changes.
 
 ### Low-bandwidth and mobile-first
 
@@ -70,25 +60,21 @@ The Tararua Range is in a remote area. Users checking the dashboard may be on sl
 
 ## Components
 
-### Meshtastic mesh
+### MeshCore mesh
 
-Sensor nodes run Meshtastic firmware with environmental telemetry modules attached (BME280 or similar for temperature, humidity, pressure; anemometer for wind speed). Nodes relay telemetry over LoRa to a gateway at the home base.
+Sensor nodes run MeshCore-based firmware and send short text beacons on a private channel. Other nodes relay them over LoRa to the home base.
 
-### MQTT broker
+### MeshMonitor
 
-The gateway node publishes Meshtastic telemetry to an MQTT broker on the home network. Home Assistant subscribes to these topics.
-
-### Home Assistant
-
-Meshtastic MQTT topics are mapped to Home Assistant sensor entities. Home Assistant stores the full state history, which is available via its REST API (`/api/history/period/...`).
+MeshMonitor connects to a MeshCore radio at home and stores every channel message with its arrival time.
 
 ### Astro build
 
 The Astro site uses build-time data fetching (`getStaticProps`-style) to:
 
-1. Query current state for all node sensor entities
-2. Query the last 24–48 hours of history for trend charts
-3. Generate static pages and embed data as JSON
+1. Fetch the last year of messages on the beacon channel, once per build
+2. Parse the beacons and group them by node
+3. Generate static pages with the current reading, 24-hour trends and daily history
 
 The build is triggered by a cron job. On completion, the output is either served in-place (nginx) or pushed to a CDN (GitHub Pages / Cloudflare Pages).
 
@@ -103,24 +89,18 @@ The built site is self-contained static files. Hosting options:
 ## Data flow for a single sensor reading
 
 ```
-Meshtastic node samples sensor
+MeshCore node samples sensors
         │
         ▼
-Telemetry packet sent over LoRa mesh
+Beacon sent over LoRa mesh on the private channel
+  e.g. tararuawx-476c8d: seq=1271 T=11.1 H=86 P=866 UV=0.0 V=4.04
         │
         ▼
-Gateway node receives and publishes to MQTT topic
-  e.g. msh/NZ/2/e/telemetry/!<node-id>
-        │
-        ▼
-Home Assistant MQTT integration receives message
-  → updates sensor entity state
-  → appends to HA state history
+MeshMonitor receives and stores the message
         │
         ▼ (at build time, every 15–30 min)
-Astro fetches /api/states/<entity_id>      ← current reading
-Astro fetches /api/history/period/<start>  ← trend data
+Astro fetches /api/v1/sources/<source>/messages
         │
         ▼
-Static HTML/JSON generated and published
+Static HTML generated and published
 ```

@@ -17,7 +17,7 @@ import Layout from '../layouts/Layout.astro';
 				<h1 class="how-hero__title">From weather station to website</h1>
 				<p class="how-hero__lede">
 					This site is fed by small weather nodes on the Tararua Range. Each node takes
-					readings on the mountain, hands them across the Meshtastic radio mesh, and the
+					readings on the mountain, hands them across the MeshCore radio mesh, and the
 					latest data is published here on a regular schedule.
 				</p>
 			</div>
@@ -73,7 +73,7 @@ import Layout from '../layouts/Layout.astro';
 						<p class="how-section__eyebrow">1. Weather nodes</p>
 						<h2 class="how-section__title">Small stations sitting out in the weather</h2>
 						<p class="how-section__text">
-							Each weather node is a compact field station. It includes a Meshtastic radio,
+							Each weather node is a compact field station. It includes a MeshCore radio,
 							power, and sensors that can measure the local conditions around a hut, saddle,
 							or ridge.
 						</p>
@@ -117,7 +117,7 @@ import Layout from '../layouts/Layout.astro';
 						<p class="how-section__eyebrow">2. Mesh networking</p>
 						<h2 class="how-section__title">Messages can hop from node to node</h2>
 						<p class="how-section__text">
-							Meshtastic uses a mesh network. Instead of every weather node needing a direct
+							MeshCore uses a mesh network. Instead of every weather node needing a direct
 							line back to home, one node can relay a message onward for another.
 						</p>
 						<p class="how-section__text">
@@ -208,7 +208,7 @@ import Layout from '../layouts/Layout.astro';
 					<div class="how-pipeline__step">
 						<span>02</span>
 						<h3>The mesh carries them</h3>
-						<p>Meshtastic relays the message across nearby nodes if needed.</p>
+						<p>MeshCore relays the message across nearby nodes if needed.</p>
 					</div>
 					<div class="how-pipeline__step">
 						<span>03</span>
@@ -217,7 +217,7 @@ import Layout from '../layouts/Layout.astro';
 					</div>
 					<div class="how-pipeline__step">
 						<span>04</span>
-						<h3>Home Assistant stores them</h3>
+						<h3>MeshMonitor stores them</h3>
 						<p>That gives the project a reliable place to keep current and past readings.</p>
 					</div>
 					<div class="how-pipeline__step">
@@ -265,8 +265,8 @@ import Layout from '../layouts/Layout.astro';
 							</g>
 							<g class="how-flow-diagram__step" transform="translate(634 112)">
 								<rect x="-70" y="-42" width="140" height="84" rx="18"></rect>
-								<text x="0" y="-8">Home</text>
-								<text x="0" y="18">Assistant</text>
+								<text x="0" y="-8">Mesh</text>
+								<text x="0" y="18">Monitor</text>
 							</g>
 							<g class="how-flow-diagram__step" transform="translate(816 112)">
 								<rect x="-70" y="-42" width="140" height="84" rx="18"></rect>
@@ -303,7 +303,7 @@ import Layout from '../layouts/Layout.astro';
 						<div class="how-update-card__title">A typical cycle</div>
 						<ol class="how-update-card__list">
 							<li>Nodes keep sending fresh readings through the mesh.</li>
-							<li>Home Assistant stores the latest state and history.</li>
+							<li>MeshMonitor stores the latest readings and history.</li>
 							<li>A scheduled build fetches that data.</li>
 							<li>The rebuilt static site is published.</li>
 							<li>Visitors load a fast page with the latest successful update.</li>

@@ -2,135 +2,61 @@
 
 All weather data displayed on the dashboard comes exclusively from sensor nodes owned and operated by this project. No external weather APIs (MetService, OpenWeatherMap, etc.) are used.
 
-## Meshtastic sensor nodes
+## MeshCore sensor nodes
 
-Each field node runs [Meshtastic](https://meshtastic.org/) firmware on a compatible LoRa device (e.g. Heltec, LilyGO T-Beam, RAK WisBlock) with an environmental sensor module attached.
-
-### Sensor measurements
-
-| Measurement | Unit | Typical module |
-|---|---|---|
-| Temperature | °C | BME280 / BME680 |
-| Humidity | % relative humidity | BME280 / BME680 |
-| Barometric pressure | hPa | BME280 / BME680 |
-| Wind speed | km/h | Anemometer (analog or pulse) |
-
-Wind direction is not currently captured.
-
-### Telemetry format
-
-Meshtastic environmental telemetry is published to MQTT using the Meshtastic protobuf format, decoded to JSON. The relevant topic pattern is:
+Each field node runs MeshCore-based firmware and sends a text beacon on a private channel:
 
 ```
-msh/NZ/2/json/telemetry/!<node-id>
+tararuawx-476c8d: seq=1271 T=11.1 H=86 P=866 UV=0.0 V=4.04
 ```
 
-The payload includes a `telemetry` object with an `environmentMetrics` field:
+| Key | Measurement | Unit | Shown on the site |
+|---|---|---|---|
+| `seq` | Beacon counter | — | No |
+| `T` | Temperature | °C | Yes |
+| `H` | Relative humidity | % | Yes |
+| `P` | Barometric pressure at the site | hPa | Yes |
+| `L` | Light | lux | No |
+| `UV` | UV index | — | No |
+| `V` | Battery | V | No |
 
-```json
+A node sends only the keys it has sensors for. Temperature is required for a live site. A message without `seq` is ignored.
+
+## MeshMonitor
+
+[MeshMonitor](https://github.com/Yeraze/meshmonitor) stores the messages. The build reads them with one request:
+
+```
+GET /api/v1/sources/<source>/messages?channel=<channel>&since=<epoch ms>&limit=<rows>
+Authorization: Bearer <token>
+```
+
+- MeshCore messages in this API appear to need MeshMonitor 4.17.3 or later.
+- Reading times are MeshMonitor's arrival time (`createdAt`), because node clocks are not reliable.
+- The channel filter matters. MeshCore identifies the sender of a channel message only by a name in the text, so a node on another channel could use the same name.
+- One transmission can arrive more than once. A beacon with the same `seq` as the node's previous one is dropped.
+- The endpoint has no paging, so the build requests the whole year at once. 20,000 messages are about 10 MB.
+
+See [deployment](deployment.md#environment-variables) for the settings.
+
+## Node configuration
+
+`src/nodes.config.ts` maps each site to a node. To add a site, add an entry:
+
+```ts
 {
-  "from": 123456789,
-  "type": "telemetry",
-  "payload": {
-    "telemetry": {
-      "environmentMetrics": {
-        "temperature": 8.5,
-        "relativeHumidity": 92.0,
-        "barometricPressure": 987.3,
-        "windSpeed": 24.1
-      }
-    }
-  }
+  status: 'live',
+  id: 'high-ridge',
+  name: 'High Ridge',
+  elevation: 1300, // metres
+  coordinates: [-40.882063, 175.42207],
+  meshNode: 'tararuawx-476c8d', // name as shown in MeshMonitor
+  deployedAt: '2026-12-26T12:50:00+13:00',
+  fields: { temperature: 'T', humidity: 'H', pressure: 'P' },
+  // skyGradient, heroSkyGradient and an optional ridgePath
 }
 ```
 
-### Node locations
-
-Nodes are deployed at specific huts and peaks in the Tararua Range. The mesh is designed to grow; node configuration is managed centrally (see [architecture](architecture.md)).
-
-Each node has:
-- A Meshtastic node ID (`!<hex>`)
-- A human-readable location name (e.g. "Kime Hut", "Dress Circle")
-- Approximate elevation and coordinates (for display purposes)
-
-## MQTT broker
-
-The Meshtastic gateway node (connected to the home network) publishes telemetry to a local MQTT broker. Home Assistant subscribes to these topics.
-
-The MQTT broker runs on the home network and is not exposed publicly.
-
-## Home Assistant
-
-Home Assistant receives Meshtastic telemetry via its [MQTT integration](https://www.home-assistant.io/integrations/mqtt/) and maps each sensor reading to a HA entity.
-
-### Entity naming convention
-
-Sensor entities follow the pattern:
-
-```
-sensor.meshtastic_<node-id>_<measurement>
-```
-
-Examples:
-
-```
-sensor.meshtastic_kime_hut_temperature
-sensor.meshtastic_kime_hut_humidity
-sensor.meshtastic_kime_hut_pressure
-sensor.meshtastic_kime_hut_wind_speed
-```
-
-### Home Assistant REST API
-
-The Astro build fetches data from two HA API endpoints at build time:
-
-#### Current state
-
-```
-GET /api/states/<entity_id>
-Authorization: Bearer <long-lived-access-token>
-```
-
-Returns the current state value and last-updated timestamp.
-
-#### Historical data (for trend charts)
-
-```
-GET /api/history/period/<ISO8601_start>?filter_entity_id=<entity_id>&end_time=<ISO8601_end>
-Authorization: Bearer <long-lived-access-token>
-```
-
-Returns an array of state changes over the requested period. The build typically fetches the last 24 hours for overview/detail sparklines, and up to one year (8760 hours) per entity on location detail pages for daily-aggregated historical charts.
-
-### Authentication
-
-The build uses a [Home Assistant long-lived access token](https://developers.home-assistant.io/docs/auth_api/#long-lived-access-token). This token is stored as an environment variable on the build machine and is never embedded in the published site output.
-
-```
-HASS_URL=http://homeassistant.local:8123
-HASS_TOKEN=<long-lived-access-token>
-```
-
-## Node configuration file
-
-A central configuration file (e.g. `src/nodes.config.ts` or similar) maps node identities to display metadata and their HA entity IDs. Adding a new node means adding an entry here; the dashboard will automatically include it on the next build.
-
-Example structure:
-
-```ts
-export const nodes = [
-  {
-    id: "kime-hut",
-    name: "Kime Hut",
-    elevation: 1427,   // metres
-    coordinates: [-40.861, 175.394],
-      entities: {
-      temperature: "sensor.tarawx_kime_hut_temperature",
-      humidity:    "sensor.tarawx_kime_hut_humidity",
-      pressure:    "sensor.tarawx_kime_hut_pressure",
-      windSpeed:   "sensor.tarawx_kime_hut_wind_speed",
-    },
-  },
-  // ...
-];
-```
+- `deployedAt` keeps earlier readings, such as tests at home, out of the site's history.
+- To replace the hardware at a site, change `meshNode` and `deployedAt`. The history then starts again from the new node.
+- The build log lists nodes that send beacons but are not in this file.
