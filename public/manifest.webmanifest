@@ -1,7 +1,7 @@
 {
 	"name": "Tararua Wx",
 	"short_name": "Tararua Wx",
-	"description": "Localised weather from Meshtastic sensors in the Tararua Range.",
+	"description": "Localised weather from MeshCore sensors in the Tararua Range.",
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",

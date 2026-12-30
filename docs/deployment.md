@@ -2,13 +2,13 @@
 
 ## Build process
 
-The site is built with Astro in static output mode. The build fetches current and historical data from Home Assistant on the local network, generates static HTML and embeds the data, then produces a `dist/` directory of plain static files.
+The site is built with Astro in static output mode. The build fetches current and historical data from MeshMonitor on the local network, generates static HTML and embeds the data, then produces a `dist/` directory of plain static files.
 
 ```bash
 # Install dependencies
 npm install
 
-# Build (requires HASS_URL and HASS_TOKEN env vars)
+# Build (uses sample data unless MESHMONITOR_URL and MESHMONITOR_TOKEN are set)
 npm run build
 ```
 
@@ -16,17 +16,17 @@ The `dist/` directory is self-contained and can be served by any static file hos
 
 ## Environment variables
 
-The build requires access to Home Assistant. Set these on the machine running the build:
+The build requires access to MeshMonitor. Set these on the machine running the build:
 
 ```
-HASS_URL=http://homeassistant.local:8123
-HASS_TOKEN=<long-lived-access-token>
+MESHMONITOR_URL=http://meshmonitor.local:8080
+MESHMONITOR_TOKEN=<api-token>
+# Optional
+MESHMONITOR_SOURCE=default   # source ID from GET /api/v1/sources
+MESHMONITOR_CHANNEL=1        # channel number that carries the beacons
 ```
 
-To generate a long-lived access token in Home Assistant:
-1. Go to your HA profile page
-2. Scroll to **Long-Lived Access Tokens**
-3. Create a token named something like `tararua-weather-build`
+Create the API token in MeshMonitor. Its user needs read access to the source and the beacon channel.
 
 These variables are only needed at build time. They are never included in the built output.
 
@@ -114,7 +114,7 @@ Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the build machine envi
 
 ## Build failure handling
 
-If the build fails (e.g. Home Assistant is temporarily unreachable), the previously published build remains live. The cron job should log failures so they can be noticed:
+If the build fails (e.g. MeshMonitor is temporarily unreachable, or a live node has no readings), the previously published build remains live. The cron job should log failures so they can be noticed:
 
 ```bash
 #!/usr/bin/env bash
@@ -127,11 +127,11 @@ fi
 # ... deploy step ...
 ```
 
-Consider adding a simple alerting mechanism (e.g. email or HA notification) if builds fail repeatedly.
+Consider adding a simple alerting mechanism (e.g. email) if builds fail repeatedly.
 
 ## Development
 
-For local development without a live Home Assistant instance, you can mock the HA API responses with fixture JSON files, or point `HASS_URL` at a staging HA instance.
+For local development without MeshMonitor, leave `MESHMONITOR_URL` and `MESHMONITOR_TOKEN` unset. The site then uses sample data.
 
 ```bash
 npm run dev       # Astro dev server (hot reload, no cron needed)
