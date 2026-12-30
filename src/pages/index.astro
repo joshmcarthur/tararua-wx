@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { isLiveNode, nodes } from '../nodes.config';
-import { absentSensorReading, getCurrentState, getHistory } from '../lib/hass';
+import { getCurrentState, getHistory } from '../lib/meshmonitor';
 import { formatNzDateTime } from '../lib/datetime';
 import NodeCard from '../components/NodeCard.astro';
 
@@ -13,24 +13,22 @@ const nodePayloads = await Promise.all(
 			return { node };
 		}
 
-		const hasWind = Boolean(node.entities.windSpeed);
-		const hasHumidity = Boolean(node.entities.humidity);
 		const [temp, humidity, pressure, wind] = await Promise.all([
-			getCurrentState(node.entities.temperature),
-			hasHumidity ? getCurrentState(node.entities.humidity) : Promise.resolve(absentSensorReading()),
-			getCurrentState(node.entities.pressure),
-			hasWind ? getCurrentState(node.entities.windSpeed) : Promise.resolve(absentSensorReading()),
+			getCurrentState(node, 'temperature'),
+			getCurrentState(node, 'humidity'),
+			getCurrentState(node, 'pressure'),
+			getCurrentState(node, 'windSpeed'),
 		]);
 		const [tempHistory, pressureHistory] = await Promise.all([
-			getHistory(node.entities.temperature, 24),
-			getHistory(node.entities.pressure, 24),
+			getHistory(node, 'temperature', 24),
+			getHistory(node, 'pressure', 24),
 		]);
 		return {
 			node,
 			temp,
 			humidity,
 			pressure,
-			wind: hasWind ? wind : undefined,
+			wind: node.fields.windSpeed ? wind : undefined,
 			tempHistory,
 			pressureHistory,
 		};

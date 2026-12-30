@@ -1,8 +1,21 @@
-import type { MeshMessage } from './ha-types';
+import type {
+	HistoryPoint,
+	MeshMessage,
+	SensorReading,
+} from './ha-types';
+import { isLiveNode, nodes } from '../nodes.config.ts';
+import type { LiveWeatherNode, NodeFields } from '../nodes.config.ts';
 import { getFixtureMessages } from './fixtures.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 const YEAR_MS = 8760 * HOUR_MS;
+
+const UNITS: Record<keyof NodeFields, string> = {
+	temperature: '°C',
+	humidity: '%',
+	pressure: 'hPa',
+	windSpeed: 'km/h',
+};
 
 export type Beacon = {
 	timestamp: Date;
@@ -38,7 +51,7 @@ export function groupBeacons(messages: MeshMessage[]): Map<string, Beacon[]> {
 }
 
 /** The last year of messages on the beacon channel, or fixtures when credentials are missing */
-export async function fetchMessages(meshNodes: string[]): Promise<MeshMessage[]> {
+async function fetchMessages(meshNodes: string[]): Promise<MeshMessage[]> {
 	const baseUrl = import.meta.env.MESHMONITOR_URL?.trim().replace(/\/$/, '');
 	const token = import.meta.env.MESHMONITOR_TOKEN?.trim();
 	if (!baseUrl || !token) return getFixtureMessages(meshNodes);
@@ -63,4 +76,58 @@ export async function fetchMessages(meshNodes: string[]): Promise<MeshMessage[]>
 	}
 	const { data } = (await res.json()) as { data: MeshMessage[] };
 	return data;
+}
+
+/** Fetched once and shared by every page in the build */
+let beaconsByNode: Promise<Map<string, Beacon[]>> | undefined;
+
+async function loadBeacons(): Promise<Map<string, Beacon[]>> {
+	const mapped = nodes.filter(isLiveNode).map((n) => n.meshNode);
+	const byNode = groupBeacons(await fetchMessages(mapped));
+	const unmapped = [...byNode.keys()].filter((name) => !mapped.includes(name));
+	if (unmapped.length > 0) {
+		console.log(`[meshmonitor] Ignored nodes not in nodes.config.ts: ${unmapped.join(', ')}`);
+	}
+	return byNode;
+}
+
+/** Values of one metric since the node was deployed. Empty when the node has no such sensor. */
+async function metricPoints(
+	node: LiveWeatherNode,
+	metric: keyof NodeFields,
+): Promise<HistoryPoint[]> {
+	const field = node.fields[metric];
+	if (!field) return [];
+	beaconsByNode ??= loadBeacons();
+	const beacons = (await beaconsByNode).get(node.meshNode) ?? [];
+	const deployedAt = new Date(node.deployedAt);
+	return beacons
+		.filter((b) => b.timestamp >= deployedAt && field in b.values)
+		.map((b) => ({ value: b.values[field], timestamp: b.timestamp }));
+}
+
+/** Latest value of a metric. `value` is NaN when the node does not report it. */
+export async function getCurrentState(
+	node: LiveWeatherNode,
+	metric: keyof NodeFields,
+): Promise<SensorReading> {
+	const latest = (await metricPoints(node, metric)).at(-1);
+	if (latest) {
+		return { value: latest.value, unit: UNITS[metric], lastUpdated: latest.timestamp };
+	}
+	if (metric === 'temperature') {
+		throw new Error(
+			`No temperature from ${node.meshNode} (${node.name}) since ${node.deployedAt}`,
+		);
+	}
+	return { value: Number.NaN, unit: '', lastUpdated: new Date() };
+}
+
+export async function getHistory(
+	node: LiveWeatherNode,
+	metric: keyof NodeFields,
+	hours: number,
+): Promise<HistoryPoint[]> {
+	const start = new Date(Date.now() - hours * HOUR_MS);
+	return (await metricPoints(node, metric)).filter((p) => p.timestamp >= start);
 }
