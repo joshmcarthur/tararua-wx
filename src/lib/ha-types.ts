@@ -1,3 +1,12 @@
+/** Fields used from a row of `GET /api/v1/sources/<id>/messages` */
+export type MeshMessage = {
+	/** Sender name, split by MeshMonitor from the "name: text" channel message */
+	fromName: string | null;
+	text: string;
+	/** Arrival time at MeshMonitor, epoch milliseconds */
+	createdAt: number;
+};
+
 /** Raw shape returned by `GET /api/states/<entity_id>` */
 export type HaStateObject = {
 	entity_id: string;
