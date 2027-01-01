@@ -1,6 +1,7 @@
 ---
 import type { HistoryPoint, SensorReading } from '../lib/weather-types';
 import type { ComingSoonNode, LiveWeatherNode, WeatherNode } from '../nodes.config';
+import DataAge from './DataAge.astro';
 import Sparkline from './Sparkline.astro';
 import { fmt } from '../lib/numeric';
 
@@ -90,6 +91,9 @@ const windDisplay =
 					class="ov-card__sky-layer ov-card__sky-layer--dark"
 					style={`background: ${node.skyGradient.dark}`}
 				/>
+				<div class="ov-card__age">
+					<DataAge updatedAt={liveProps!.temp.lastUpdated} />
+				</div>
 				<div class="ov-card__info">
 					<div class="ov-card__name">{node.name}</div>
 					<div class="ov-card__elev">{node.elevation}m</div>

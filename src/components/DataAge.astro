@@ -1,0 +1,33 @@
+---
+import { formatNzDateTime } from '../lib/datetime';
+
+interface Props {
+	updatedAt: Date;
+}
+
+const { updatedAt } = Astro.props;
+const exact = `${formatNzDateTime(updatedAt)} (NZ)`;
+---
+
+{/* Shows the exact time until the script runs, because an age fixed at build time goes wrong */}
+<time class="data-age" datetime={updatedAt.toISOString()} title={exact}>Updated {exact}</time>
+
+<script>
+	import { describeDataAge } from '../lib/datetime';
+
+	const badges = document.querySelectorAll<HTMLTimeElement>('.data-age');
+
+	function refresh() {
+		const now = new Date();
+		for (const badge of badges) {
+			const { level, label } = describeDataAge(new Date(badge.dateTime), now);
+			badge.dataset.level = level;
+			badge.textContent = label;
+		}
+	}
+
+	refresh();
+	setInterval(refresh, 60_000);
+	// Timers stop while a device sleeps
+	document.addEventListener('visibilitychange', refresh);
+</script>

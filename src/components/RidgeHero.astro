@@ -2,6 +2,7 @@
 import type { SensorReading } from '../lib/weather-types';
 import type { LiveWeatherNode } from '../nodes.config';
 import { formatNzDateTime } from '../lib/datetime';
+import DataAge from './DataAge.astro';
 
 interface Props {
 	node: LiveWeatherNode;
@@ -93,6 +94,9 @@ function fmtTemp(v: number, digits = 1): string {
 					<span class="dt-hero__meta-part">▲ {node.elevation}m · Tararua Range</span>
 					<span class="dt-hero__meta-sep" aria-hidden="true"> · </span>
 					<span class="dt-hero__meta-part">{latStr}, {lonStr}</span>
+				</div>
+				<div class="dt-hero__age">
+					<DataAge updatedAt={updatedAt} />
 				</div>
 				<div class="dt-hero__updated">
 					Updated{' '}

@@ -362,6 +362,63 @@ body.site-body {
 	color: var(--accent);
 }
 
+/* Age of a node's latest reading. Neutral until the script sets data-level. */
+.data-age {
+	--age-color: var(--ink);
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 0.35rem 0.7rem;
+	border: 1px solid var(--age-color);
+	border-radius: 999px;
+	background: var(--bg);
+	font-family: var(--font-mono);
+	font-size: 0.78rem;
+	font-weight: 600;
+	line-height: 1.2;
+	color: var(--age-color);
+}
+
+.data-age::before {
+	content: '';
+	flex: none;
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.data-age[data-level='fresh'] {
+	--age-color: #2f6b35;
+}
+
+.data-age[data-level='ageing'] {
+	--age-color: #8a5200;
+}
+
+.data-age[data-level='old'] {
+	--age-color: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+	.data-age[data-level='fresh'] {
+		--age-color: #86c98b;
+	}
+	.data-age[data-level='ageing'] {
+		--age-color: #f0b04f;
+	}
+	.data-age[data-level='old'] {
+		--age-color: #ff8a80;
+	}
+}
+
+.ov-card__age {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	z-index: 2;
+}
+
 .ov-card__feature-title {
 	margin: 0.45rem 0 0;
 	font-family: var(--font-display);
@@ -772,6 +829,10 @@ body.site-body {
 	align-items: flex-start;
 	gap: 0.35rem;
 	line-height: 1.35;
+}
+
+.dt-hero__age {
+	margin-top: 0.7rem;
 }
 
 .dt-hero__updated {
